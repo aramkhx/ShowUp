@@ -436,4 +436,106 @@ impl H {
     pub fn event(&self, event: &Pubkey) -> Event {
         self.fetch(event)
     }
+
+    // ---------- RSVPs and check-in ----------
+
+    pub fn ix_register(
+        &self,
+        attendee: &Pubkey,
+        event: &Pubkey,
+        attendee_token: &Pubkey,
+        ticket_pubkey: &Pubkey,
+    ) -> Instruction {
+        ix(
+            showup::instruction::Register {
+                ticket_pubkey: *ticket_pubkey,
+            },
+            showup::accounts::Register {
+                attendee: *attendee,
+                event: *event,
+                mint: self.mint,
+                vault: vault_pda(event),
+                attendee_token: *attendee_token,
+                profile: profile_pda(attendee),
+                registration: reg_pda(event, attendee),
+                token_program: token::ID,
+                system_program: system_program::ID,
+            },
+        )
+    }
+
+    pub fn try_register(&mut self, attendee: &Keypair, token: &Pubkey, event: &Pubkey) -> TxResult {
+        let ix = self.ix_register(&attendee.pubkey(), event, token, &Keypair::new().pubkey());
+        self.send(&[ix], &[attendee])
+    }
+
+    /// Registers and returns the Registration PDA.
+    pub fn register(&mut self, attendee: &Keypair, token: &Pubkey, event: &Pubkey) -> Pubkey {
+        assert_ok(self.try_register(attendee, token, event));
+        reg_pda(event, &attendee.pubkey())
+    }
+
+    /// New funded wallet, registered for `event`. Returns (wallet, token account).
+    pub fn attendee(&mut self, event: &Pubkey) -> (Keypair, Pubkey) {
+        let (kp, token) = self.user(100 * USDC);
+        self.register(&kp, &token, event);
+        (kp, token)
+    }
+
+    pub fn ix_update_ticket_key(
+        &self,
+        signer: &Pubkey,
+        event: &Pubkey,
+        registration: &Pubkey,
+        new_key: &Pubkey,
+    ) -> Instruction {
+        ix(
+            showup::instruction::UpdateTicketKey {
+                new_ticket_pubkey: *new_key,
+            },
+            showup::accounts::UpdateTicketKey {
+                attendee: *signer,
+                event: *event,
+                registration: *registration,
+            },
+        )
+    }
+
+    pub fn ix_check_in(&self, checker: &Pubkey, event: &Pubkey, attendee: &Pubkey) -> Instruction {
+        ix(
+            showup::instruction::CheckIn {},
+            showup::accounts::CheckIn {
+                checker: *checker,
+                event: *event,
+                registration: reg_pda(event, attendee),
+            },
+        )
+    }
+
+    pub fn try_check_in(
+        &mut self,
+        checker: &Keypair,
+        event: &Pubkey,
+        attendee: &Pubkey,
+    ) -> TxResult {
+        let ix = self.ix_check_in(&checker.pubkey(), event, attendee);
+        self.send(&[ix], &[checker])
+    }
+
+    pub fn registration(&self, event: &Pubkey, attendee: &Pubkey) -> Registration {
+        self.fetch(&reg_pda(event, attendee))
+    }
+
+    /// Test-only: overwrite an event's status (until cancel/finalize exist).
+    pub fn force_status(&mut self, event: &Pubkey, status: EventStatus) {
+        let mut e = self.event(event);
+        e.status = status;
+        self.put(event, &e, 8 + Event::INIT_SPACE);
+    }
+
+    /// Moves the clock to the start of the event.
+    pub fn warp_to_start(&mut self, event: &Pubkey) {
+        let start = self.event(event).start_ts;
+        self.warp_to(start);
+    }
 }

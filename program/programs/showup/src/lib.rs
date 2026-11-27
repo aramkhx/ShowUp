@@ -62,4 +62,19 @@ pub mod showup {
     pub fn set_scanner_key(ctx: Context<SetScannerKey>, new_key: Pubkey) -> Result<()> {
         instructions::set_scanner_key::handle_set_scanner_key(ctx, new_key)
     }
+
+    pub fn register(ctx: Context<Register>, ticket_pubkey: Pubkey) -> Result<()> {
+        instructions::register::handle_register(ctx, ticket_pubkey)
+    }
+
+    pub fn update_ticket_key(
+        ctx: Context<UpdateTicketKey>,
+        new_ticket_pubkey: Pubkey,
+    ) -> Result<()> {
+        instructions::update_ticket_key::handle_update_ticket_key(ctx, new_ticket_pubkey)
+    }
+
+    pub fn check_in(ctx: Context<CheckIn>) -> Result<()> {
+        instructions::check_in::handle_check_in(ctx)
+    }
 }
