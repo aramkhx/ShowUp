@@ -1,11 +1,7 @@
 mod common;
 
 use common::*;
-use showup::{
-    error::ShowUpError,
-    state::{EventStatus, RegStatus},
-    CHECKIN_OPENS_BEFORE_START_SECS,
-};
+use showup::{error::ShowUpError, state::RegStatus, CHECKIN_OPENS_BEFORE_START_SECS};
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 
@@ -118,9 +114,11 @@ fn double_check_in_fails() {
 
 #[test]
 fn not_open_fails() {
-    let (mut h, _host, scanner, event, a) = setup();
-    h.warp_to_start(&event);
-    h.force_status(&event, EventStatus::Cancelled);
+    let (mut h, host, scanner, event, a) = setup();
+    // Inside the check-in window but before the start, so the host can still cancel.
+    let start = h.event(&event).start_ts;
+    h.warp_to(start - HOUR);
+    assert_ok(h.try_cancel_event(&host, &event));
     assert_err(
         h.try_check_in(&scanner, &event, &a.pubkey()),
         ShowUpError::EventNotOpen,

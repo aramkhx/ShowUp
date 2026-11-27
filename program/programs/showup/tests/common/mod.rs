@@ -526,11 +526,186 @@ impl H {
         self.fetch(&reg_pda(event, attendee))
     }
 
-    /// Test-only: overwrite an event's status (until cancel/finalize exist).
-    pub fn force_status(&mut self, event: &Pubkey, status: EventStatus) {
-        let mut e = self.event(event);
-        e.status = status;
-        self.put(event, &e, 8 + Event::INIT_SPACE);
+    // ---------- Cancel, settle, close ----------
+
+    pub fn ix_cancel_registration(
+        &self,
+        attendee: &Pubkey,
+        event: &Pubkey,
+        token: &Pubkey,
+    ) -> Instruction {
+        ix(
+            showup::instruction::CancelRegistration {},
+            showup::accounts::CancelRegistration {
+                attendee: *attendee,
+                event: *event,
+                mint: self.mint,
+                vault: vault_pda(event),
+                attendee_token: *token,
+                registration: reg_pda(event, attendee),
+                token_program: token::ID,
+            },
+        )
+    }
+
+    pub fn try_cancel_registration(
+        &mut self,
+        attendee: &Keypair,
+        event: &Pubkey,
+        token: &Pubkey,
+    ) -> TxResult {
+        let ix = self.ix_cancel_registration(&attendee.pubkey(), event, token);
+        self.send(&[ix], &[attendee])
+    }
+
+    pub fn ix_cancel_event(&self, host: &Pubkey, event: &Pubkey) -> Instruction {
+        ix(
+            showup::instruction::CancelEvent {},
+            showup::accounts::CancelEvent {
+                host: *host,
+                event: *event,
+            },
+        )
+    }
+
+    pub fn try_cancel_event(&mut self, host: &Keypair, event: &Pubkey) -> TxResult {
+        let ix = self.ix_cancel_event(&host.pubkey(), event);
+        self.send(&[ix], &[host])
+    }
+
+    pub fn ix_finalize(&self, event: &Pubkey) -> Instruction {
+        let treasury = self.config().treasury;
+        ix(
+            showup::instruction::Finalize {},
+            showup::accounts::Finalize {
+                event: *event,
+                config: config_pda(),
+                treasury,
+                mint: self.mint,
+                vault: vault_pda(event),
+                token_program: token::ID,
+            },
+        )
+    }
+
+    /// Anyone (here: a fresh fee payer) finalizes.
+    pub fn try_finalize(&mut self, event: &Pubkey) -> TxResult {
+        let payer = self.payer();
+        let ix = self.ix_finalize(event);
+        self.send(&[ix], &[&payer])
+    }
+
+    pub fn ix_mark_no_show(
+        &self,
+        caller: &Pubkey,
+        event: &Pubkey,
+        attendee: &Pubkey,
+    ) -> Instruction {
+        ix(
+            showup::instruction::MarkNoShow {},
+            showup::accounts::MarkNoShow {
+                caller: *caller,
+                event: *event,
+                registration: reg_pda(event, attendee),
+                profile: profile_pda(attendee),
+            },
+        )
+    }
+
+    pub fn try_mark_no_show(
+        &mut self,
+        caller: &Keypair,
+        event: &Pubkey,
+        attendee: &Pubkey,
+    ) -> TxResult {
+        let ix = self.ix_mark_no_show(&caller.pubkey(), event, attendee);
+        self.send(&[ix], &[caller])
+    }
+
+    pub fn ix_claim(&self, caller: &Pubkey, event: &Pubkey, attendee: &Pubkey) -> Instruction {
+        ix(
+            showup::instruction::Claim {},
+            showup::accounts::Claim {
+                caller: *caller,
+                attendee: *attendee,
+                event: *event,
+                mint: self.mint,
+                vault: vault_pda(event),
+                attendee_token: ata(attendee, &self.mint),
+                registration: reg_pda(event, attendee),
+                profile: profile_pda(attendee),
+                token_program: token::ID,
+                associated_token_program: associated_token::ID,
+                system_program: system_program::ID,
+            },
+        )
+    }
+
+    pub fn try_claim(&mut self, caller: &Keypair, event: &Pubkey, attendee: &Pubkey) -> TxResult {
+        let ix = self.ix_claim(&caller.pubkey(), event, attendee);
+        self.send(&[ix], &[caller])
+    }
+
+    pub fn ix_close_event(&self, event: &Pubkey, host: &Pubkey) -> Instruction {
+        let treasury = self.config().treasury;
+        ix(
+            showup::instruction::CloseEvent {},
+            showup::accounts::CloseEvent {
+                host: *host,
+                event: *event,
+                config: config_pda(),
+                treasury,
+                mint: self.mint,
+                vault: vault_pda(event),
+                token_program: token::ID,
+            },
+        )
+    }
+
+    pub fn try_close_event(&mut self, event: &Pubkey) -> TxResult {
+        let host = self.event(event).host;
+        let payer = self.payer();
+        let ix = self.ix_close_event(event, &host);
+        self.send(&[ix], &[&payer])
+    }
+
+    /// A fresh wallet with SOL only, for permissionless calls.
+    pub fn payer(&mut self) -> Keypair {
+        let kp = Keypair::new();
+        self.svm.airdrop(&kp.pubkey(), 1_000_000_000).unwrap();
+        kp
+    }
+
+    /// Moves the clock past check-in close.
+    pub fn warp_past_close(&mut self, event: &Pubkey) {
+        let close = self.event(event).checkin_close_ts;
+        self.warp_to(close + 1);
+    }
+
+    /// Finalize, claim for every attendee, mark every no-show, close.
+    /// `attendees` lists every registered wallet. Returns the cranker used.
+    pub fn settle_all(&mut self, event: &Pubkey, attendees: &[Pubkey]) -> Keypair {
+        let cranker = self.payer();
+        if self.event(event).status == EventStatus::Open {
+            if self.now() <= self.event(event).checkin_close_ts {
+                self.warp_past_close(event);
+            }
+            assert_ok(self.try_finalize(event));
+        }
+        let e = self.event(event);
+        for a in attendees {
+            let r = self.registration(event, a);
+            let resolve_as_no_show = e.status == EventStatus::Finalized
+                && e.attended_count > 0
+                && r.status == RegStatus::Registered;
+            if resolve_as_no_show {
+                assert_ok(self.try_mark_no_show(&cranker, event, a));
+            } else {
+                assert_ok(self.try_claim(&cranker, event, a));
+            }
+        }
+        assert_ok(self.try_close_event(event));
+        cranker
     }
 
     /// Moves the clock to the start of the event.

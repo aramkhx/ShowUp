@@ -116,8 +116,14 @@ fn register_after_start_fails() {
 #[test]
 fn register_not_open_fails() {
     for status in [EventStatus::Cancelled, EventStatus::Finalized] {
-        let (mut h, _host, event) = setup(USDC, 10);
-        h.force_status(&event, status);
+        let (mut h, host, event) = setup(USDC, 10);
+        if status == EventStatus::Cancelled {
+            assert_ok(h.try_cancel_event(&host, &event));
+        } else {
+            h.warp_past_close(&event);
+            assert_ok(h.try_finalize(&event));
+        }
+        assert_eq!(h.event(&event).status, status);
         let (a, token) = h.user(10 * USDC);
         assert_err(
             h.try_register(&a, &token, &event),
@@ -197,9 +203,9 @@ fn update_ticket_key_fails_when_attended() {
 
 #[test]
 fn update_ticket_key_fails_when_not_open() {
-    let (mut h, _host, event) = setup(USDC, 10);
+    let (mut h, host, event) = setup(USDC, 10);
     let (a, _) = h.attendee(&event);
-    h.force_status(&event, EventStatus::Cancelled);
+    assert_ok(h.try_cancel_event(&host, &event));
     let reg = reg_pda(&event, &a.pubkey());
     let ix = h.ix_update_ticket_key(&a.pubkey(), &event, &reg, &Keypair::new().pubkey());
     assert_err(h.send(&[ix], &[&a]), ShowUpError::EventNotOpen);

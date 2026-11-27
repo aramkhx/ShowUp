@@ -1,8 +1,10 @@
 pub mod constants;
 pub mod error;
+pub mod events;
 pub mod instructions;
 pub mod math;
 pub mod state;
+pub mod vault;
 
 use anchor_lang::prelude::*;
 
@@ -76,5 +78,29 @@ pub mod showup {
 
     pub fn check_in(ctx: Context<CheckIn>) -> Result<()> {
         instructions::check_in::handle_check_in(ctx)
+    }
+
+    pub fn cancel_registration(ctx: Context<CancelRegistration>) -> Result<()> {
+        instructions::cancel_registration::handle_cancel_registration(ctx)
+    }
+
+    pub fn finalize(ctx: Context<Finalize>) -> Result<()> {
+        instructions::finalize::handle_finalize(ctx)
+    }
+
+    pub fn mark_no_show(ctx: Context<MarkNoShow>) -> Result<()> {
+        instructions::mark_no_show::handle_mark_no_show(ctx)
+    }
+
+    pub fn claim(ctx: Context<Claim>) -> Result<()> {
+        instructions::claim::handle_claim(ctx)
+    }
+
+    pub fn cancel_event(ctx: Context<CancelEvent>) -> Result<()> {
+        instructions::cancel_event::handle_cancel_event(ctx)
+    }
+
+    pub fn close_event(ctx: Context<CloseEvent>) -> Result<()> {
+        instructions::close_event::handle_close_event(ctx)
     }
 }

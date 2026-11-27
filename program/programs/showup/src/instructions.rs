@@ -1,15 +1,27 @@
+pub mod cancel_event;
+pub mod cancel_registration;
 pub mod check_in;
+pub mod claim;
+pub mod close_event;
 pub mod create_event;
+pub mod finalize;
 pub mod initialize_config;
+pub mod mark_no_show;
 pub mod register;
 pub mod set_host_verified;
 pub mod set_scanner_key;
 pub mod update_config;
 pub mod update_ticket_key;
 
+pub use cancel_event::*;
+pub use cancel_registration::*;
 pub use check_in::*;
+pub use claim::*;
+pub use close_event::*;
 pub use create_event::*;
+pub use finalize::*;
 pub use initialize_config::*;
+pub use mark_no_show::*;
 pub use register::*;
 pub use set_host_verified::*;
 pub use set_scanner_key::*;
