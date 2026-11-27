@@ -1,7 +1,9 @@
-// Makes one demo wallet "Trusted" by running 5 short reputation-eligible events
+// Makes one demo wallet "Trusted" by running short reputation-eligible events
 // (verified demo host, 2 USDC base deposit) where it shows up every time.
-// Takes about two minutes, since the program only finalizes after check-in closes.
-//   pnpm seed-trusted [path/to/wallet.json]     (default: keys/demo-trusted.json, created if missing)
+// Resumable: it first settles any earlier demo events that are past check-in close,
+// then runs only as many new events as the wallet still needs.
+// Sends one transaction at a time so the public devnet RPC doesn't rate-limit it.
+//   pnpm run seed-trusted [path/to/wallet.json]   (default: keys/demo-trusted.json, created if missing)
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { LAMPORTS_PER_SOL, PublicKey, SystemProgram, type Keypair } from "@solana/web3.js";
@@ -29,14 +31,41 @@ import {
 } from "./lib.js";
 import { setVerified } from "./verify-host.js";
 
-const EVENTS = 5;
+const TARGET_ATTENDED = 5;
 const BASE_DEPOSIT = 2 * USDC; // equals the min reputation deposit, so events count
+const PAUSE_MS = 400; // between transactions, to stay under public RPC limits
+
+const d = readDeployment();
+const mint = new PublicKey(d.usdcMint);
+const treasury = new PublicKey(d.treasury);
+const adminProgram = programFor(admin);
+
+/** Runs `fn` with a pause after it, retrying a few times on rate limits. */
+async function step<T>(label: string, fn: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const out = await fn();
+      await sleep(PAUSE_MS);
+      return out;
+    } catch (e) {
+      const msg = String(e);
+      if (attempt < 5 && /429|Too Many Requests|blockhash|timed out/i.test(msg)) {
+        console.log(`  ${label}: busy RPC, retrying (${attempt})`);
+        await sleep(2000 * attempt);
+        continue;
+      }
+      throw e;
+    }
+  }
+}
 
 async function topUpSol(to: PublicKey, sol: number) {
   const have = await connection.getBalance(to);
   const want = Math.round(sol * LAMPORTS_PER_SOL);
   if (have >= want) return;
-  await send([SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: to, lamports: want - have })], [admin]);
+  await step("fund", () =>
+    send([SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: to, lamports: want - have })], [admin]),
+  );
 }
 
 function tierName(attended: number, noShows: number): string {
@@ -47,112 +76,153 @@ function tierName(attended: number, noShows: number): string {
   return "New";
 }
 
+/** Finalizes, resolves every RSVP and closes one event that is past check-in close. */
+async function settle(event: PublicKey) {
+  const ev = await adminProgram.account.event.fetch(event);
+  if ("open" in ev.status) {
+    await step("finalize", () =>
+      adminProgram.methods.finalize().accountsPartial({ event, treasury, mint, vault: vaultPda(event) }).rpc(),
+    );
+  }
+  const after = await adminProgram.account.event.fetch(event);
+  // Registration layout: 8-byte discriminator, attendee (32), event (32).
+  const regs = await adminProgram.account.registration.all([
+    { memcmp: { offset: 40, bytes: event.toBase58() } },
+  ]);
+  for (const { account: r } of regs) {
+    const noShow = "finalized" in after.status && after.attendedCount > 0 && "registered" in r.status;
+    if (noShow) {
+      await step("mark no-show", () =>
+        adminProgram.methods
+          .markNoShow()
+          .accountsPartial({
+            caller: admin.publicKey,
+            event,
+            registration: regPda(event, r.attendee),
+            profile: profilePda(r.attendee),
+          })
+          .rpc(),
+      );
+    } else {
+      const ata = await getOrCreateAssociatedTokenAccount(connection, admin, mint, r.attendee);
+      await step("claim", () =>
+        adminProgram.methods
+          .claim()
+          .accountsPartial({
+            caller: admin.publicKey,
+            attendee: r.attendee,
+            event,
+            mint,
+            vault: vaultPda(event),
+            attendeeToken: ata.address,
+            registration: regPda(event, r.attendee),
+            profile: profilePda(r.attendee),
+          })
+          .rpc(),
+      );
+    }
+  }
+  const sig = await step("close", () =>
+    adminProgram.methods
+      .closeEvent()
+      .accountsPartial({ host: after.host, event, treasury, mint, vault: vaultPda(event) })
+      .rpc(),
+  );
+  console.log(`  settled ${event.toBase58()}  ${explorer("tx", sig)}`);
+}
+
+async function settleFinished(host: PublicKey) {
+  // Event layout: 8-byte discriminator, then host (32).
+  const events = await adminProgram.account.event.all([{ memcmp: { offset: 8, bytes: host.toBase58() } }]);
+  const now = await chainNow();
+  const done = events.filter((e) => now > e.account.checkinCloseTs.toNumber() || "cancelled" in e.account.status);
+  if (done.length) console.log(`Settling ${done.length} earlier demo event(s)...`);
+  for (const e of done) await settle(e.publicKey);
+  return events.length - done.length; // still running
+}
+
 async function main() {
-  const d = readDeployment();
-  const mint = new PublicKey(d.usdcMint);
   const host = loadOrCreateKeypair(resolve(ROOT, "keys/demo-host.json"));
   const demo: Keypair = loadOrCreateKeypair(process.argv[2] ?? resolve(ROOT, "keys/demo-trusted.json"));
   console.log(`Demo host    ${host.publicKey.toBase58()}`);
   console.log(`Demo wallet  ${demo.publicKey.toBase58()}`);
 
-  // SOL for rent and fees (returned when RSVPs and events close).
   await topUpSol(host.publicKey, 0.05);
   await topUpSol(demo.publicKey, 0.05);
 
-  // Verified host, so these events change reputation.
   const hostProgram = programFor(host);
   const hp = await hostProgram.account.hostProfile.fetchNullable(hostPda(host.publicKey));
   if (!hp?.verified) {
-    await setVerified(host.publicKey, true);
+    await step("verify host", () => setVerified(host.publicKey, true));
     console.log("Verified the demo host");
   }
 
-  // Enough test USDC for 5 deposits at the New price (100%).
-  const demoAta = await getOrCreateAssociatedTokenAccount(connection, admin, mint, demo.publicKey);
-  const need = BigInt(EVENTS * BASE_DEPOSIT);
-  const have = (await getAccount(connection, demoAta.address)).amount;
-  if (have < need) {
-    await mintTo(connection, admin, mint, demoAta.address, mintAuthority(), need - have);
+  const running = await settleFinished(host.publicKey);
+  if (running > 0) {
+    throw new Error(`${running} demo event(s) are still running. Re-run in a couple of minutes.`);
   }
 
-  // Short schedule on chain time: RSVPs close at start (+60 s), check-in closes at +90 s.
-  const now = await chainNow();
-  const startTs = now + 60;
-  const ids = Array.from({ length: EVENTS }, () => new BN(randomBytes(8), "le"));
-  const events = ids.map((id) => eventPda(host.publicKey, id));
-
-  console.log(`Creating ${EVENTS} events...`);
-  await Promise.all(
-    ids.map((id) =>
-      hostProgram.methods
-        .createEvent(id, {
-          baseDeposit: new BN(BASE_DEPOSIT),
-          capacity: 10,
-          startTs: new BN(startTs),
-          cancelDeadline: new BN(startTs),
-          checkinCloseTs: new BN(startTs + 30),
-          scannerKey: host.publicKey,
-        })
-        .accountsPartial({ host: host.publicKey, mint })
-        .rpc(),
-    ),
-  );
-  for (const e of events) {
-    const ev = await hostProgram.account.event.fetch(e);
-    if (!ev.reputationEligible) throw new Error(`Event ${e.toBase58()} is not reputation-eligible`);
+  const before = await adminProgram.account.userProfile.fetchNullable(profilePda(demo.publicKey));
+  const needed = Math.max(0, TARGET_ATTENDED - (before?.attended ?? 0));
+  if (before && before.noShows > 0) {
+    console.log(`Note: the wallet has ${before.noShows} no-show(s); Trusted needs a 95% show rate.`);
   }
 
-  console.log("RSVPing and checking in...");
-  const demoProgram = programFor(demo);
-  await Promise.all(
-    events.map((event) =>
-      demoProgram.methods
-        .register(demo.publicKey) // ticket key unused in this script
-        .accountsPartial({ attendee: demo.publicKey, event, mint, attendeeToken: demoAta.address })
-        .rpc(),
-    ),
-  );
-  await Promise.all(
-    events.map((event) =>
-      hostProgram.methods
-        .checkIn()
-        .accountsPartial({ checker: host.publicKey, event, registration: regPda(event, demo.publicKey) })
-        .rpc(),
-    ),
-  );
+  if (needed > 0) {
+    const demoAta = await getOrCreateAssociatedTokenAccount(connection, admin, mint, demo.publicKey);
+    const need = BigInt(needed * BASE_DEPOSIT);
+    const have = (await getAccount(connection, demoAta.address)).amount;
+    if (have < need) {
+      await step("mint", () => mintTo(connection, admin, mint, demoAta.address, mintAuthority(), need - have));
+    }
 
-  // Wait for chain time to pass check-in close.
-  const close = startTs + 30;
-  for (;;) {
-    const t = await chainNow();
-    if (t > close) break;
-    process.stdout.write(`\rWaiting for check-in to close: ${close - t + 1}s   `);
-    await sleep(5000);
-  }
-  console.log("\nSettling...");
+    // RSVPs close at start; allow ~8 s per event for sequential sends.
+    const now = await chainNow();
+    const startTs = now + 45 + needed * 8;
+    const closeTs = startTs + 20;
+    const ids = Array.from({ length: needed }, () => new BN(randomBytes(8), "le"));
+    const events = ids.map((id) => eventPda(host.publicKey, id));
+    const demoProgram = programFor(demo);
 
-  const adminProgram = programFor(admin);
-  const treasury = new PublicKey(d.treasury);
-  for (const event of events) {
-    await adminProgram.methods.finalize().accountsPartial({ event, treasury, mint, vault: vaultPda(event) }).rpc();
-    await adminProgram.methods
-      .claim()
-      .accountsPartial({
-        caller: admin.publicKey,
-        attendee: demo.publicKey,
-        event,
-        mint,
-        vault: vaultPda(event),
-        attendeeToken: demoAta.address,
-        registration: regPda(event, demo.publicKey),
-        profile: profilePda(demo.publicKey),
-      })
-      .rpc();
-    const sig = await adminProgram.methods
-      .closeEvent()
-      .accountsPartial({ host: host.publicKey, event, treasury, mint, vault: vaultPda(event) })
-      .rpc();
-    console.log(`  settled ${event.toBase58()}  ${explorer("tx", sig)}`);
+    console.log(`Running ${needed} event(s)...`);
+    for (const [i, id] of ids.entries()) {
+      const event = events[i];
+      await step("create", () =>
+        hostProgram.methods
+          .createEvent(id, {
+            baseDeposit: new BN(BASE_DEPOSIT),
+            capacity: 10,
+            startTs: new BN(startTs),
+            cancelDeadline: new BN(startTs),
+            checkinCloseTs: new BN(closeTs),
+            scannerKey: host.publicKey,
+          })
+          .accountsPartial({ host: host.publicKey, mint })
+          .rpc(),
+      );
+      await step("register", () =>
+        demoProgram.methods
+          .register(demo.publicKey) // ticket key unused in this script
+          .accountsPartial({ attendee: demo.publicKey, event, mint, attendeeToken: demoAta.address })
+          .rpc(),
+      );
+      await step("check in", () =>
+        hostProgram.methods
+          .checkIn()
+          .accountsPartial({ checker: host.publicKey, event, registration: regPda(event, demo.publicKey) })
+          .rpc(),
+      );
+      console.log(`  ${i + 1}/${needed} RSVP'd and checked in`);
+    }
+
+    for (;;) {
+      const t = await chainNow();
+      if (t > closeTs) break;
+      process.stdout.write(`\rWaiting for check-in to close: ${closeTs - t + 1}s   `);
+      await sleep(5000);
+    }
+    console.log("\nSettling...");
+    for (const event of events) await settle(event);
   }
 
   const profile = await adminProgram.account.userProfile.fetch(profilePda(demo.publicKey));
@@ -160,7 +230,7 @@ async function main() {
   console.log(`\nDemo wallet record: ${profile.attended} attended, ${profile.noShows} no-shows -> ${tier}`);
   writeDeployment({ ...d, demoHost: host.publicKey.toBase58(), demoTrusted: demo.publicKey.toBase58() });
   if (tier !== "Trusted") process.exit(1);
-  console.log(`Import keys/demo-trusted.json into a wallet to demo the Trusted band.`);
+  console.log("Import keys/demo-trusted.json into a wallet to demo the Trusted band.");
 }
 
 main().catch((e) => {
