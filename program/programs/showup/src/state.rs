@@ -53,6 +53,8 @@ pub struct Event {
     pub resolved_count: u32,
     /// Snapshot at creation: host verified AND base_deposit >= min_reputation_deposit.
     pub reputation_eligible: bool,
+    /// Snapshot of Config.fee_bps at creation, so the fee shown at RSVP is the fee charged.
+    pub fee_bps: u16,
     pub status: EventStatus,
     pub bump: u8,
     pub vault_bump: u8,

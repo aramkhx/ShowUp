@@ -81,7 +81,7 @@ pub fn handle_create_event(
         host_profile.bump = ctx.bumps.host_profile;
     }
 
-    // Snapshot: later config or verification changes never affect this event.
+    // Snapshots: later config or verification changes never affect this event.
     let reputation_eligible =
         host_profile.verified && args.base_deposit >= ctx.accounts.config.min_reputation_deposit;
 
@@ -104,6 +104,7 @@ pub fn handle_create_event(
         distributable: 0,
         resolved_count: 0,
         reputation_eligible,
+        fee_bps: ctx.accounts.config.fee_bps,
         status: EventStatus::Open,
         bump: ctx.bumps.event,
         vault_bump: ctx.bumps.vault,

@@ -38,11 +38,8 @@ pub fn handle_finalize(ctx: Context<Finalize>) -> Result<()> {
 
     // No fee when nobody attended: everyone gets a full refund.
     let (fee, distributable) = if event.attended_count > 0 {
-        split_forfeit(
-            event.total_deposits,
-            event.attended_deposits,
-            ctx.accounts.config.fee_bps,
-        )?
+        // The fee snapshotted at creation, never the current config value.
+        split_forfeit(event.total_deposits, event.attended_deposits, event.fee_bps)?
     } else {
         (0, 0)
     };

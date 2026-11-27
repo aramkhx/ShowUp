@@ -38,6 +38,7 @@ fn creates_event_vault_and_host_profile() {
         (0, 0, 0, 0)
     );
     assert!(!e.reputation_eligible, "unverified host");
+    assert_eq!(e.fee_bps, DEFAULT_FEE_BPS, "fee snapshotted from config");
 
     // Vault: token account for the mint, owned by the Event PDA, empty.
     let vault = vault_pda(&event);
@@ -168,13 +169,15 @@ fn config_change_does_not_alter_existing_event() {
 
     // Raise the minimum, unverify host 1, verify host 2.
     let admin = h.admin.insecure_clone();
-    let ix = h.ix_update_config(&admin.pubkey(), None, None, Some(100 * USDC), None);
+    let ix = h.ix_update_config(&admin.pubkey(), None, Some(0), Some(100 * USDC), None);
     assert_ok(h.send(&[ix], &[&admin]));
     h.verify_host(&host.pubkey(), false);
     h.verify_host(&host2.pubkey(), true);
 
     assert!(h.event(&eligible).reputation_eligible);
     assert!(!h.event(&ineligible).reputation_eligible);
+    assert_eq!(h.event(&eligible).fee_bps, DEFAULT_FEE_BPS);
+    assert_eq!(h.event(&ineligible).fee_bps, DEFAULT_FEE_BPS);
 }
 
 #[test]

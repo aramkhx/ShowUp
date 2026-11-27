@@ -473,3 +473,42 @@ fn close_event_rent_goes_to_host() {
     assert_eq!(p.h.lamports(&host.pubkey()) - before, rent);
     let _ = p.all();
 }
+
+#[test]
+fn fee_change_after_creation_does_not_apply() {
+    let mut h = H::initialized();
+    let (host, _) = h.user(0);
+    let before = h.create_event(&host, 1, 5 * USDC, 10);
+    // Admin drops the fee to 0 after `before` exists, then a second event is made.
+    let admin = h.admin.insecure_clone();
+    let ix = h.ix_update_config(&admin.pubkey(), None, Some(0), None, None);
+    assert_ok(h.send(&[ix], &[&admin]));
+    let after = h.create_event(&host, 2, 5 * USDC, 10);
+    assert_eq!(h.event(&before).fee_bps, 1000);
+    assert_eq!(h.event(&after).fee_bps, 0);
+
+    // Same shape in both: one comes, one doesn't (5 USDC forfeited).
+    let mut people = Vec::new();
+    for event in [before, after] {
+        let (came, _) = h.attendee(&event);
+        let (no_show, _) = h.attendee(&event);
+        people.push((event, came, no_show));
+    }
+    h.warp_to_start(&before);
+    for (event, came, _) in &people {
+        assert_ok(h.try_check_in(&host, event, &came.pubkey()));
+    }
+    h.warp_past_close(&before);
+    assert_ok(h.try_finalize(&before));
+    assert_ok(h.try_finalize(&after));
+    assert_eq!(h.event(&before).fee_taken, 500_000, "10% fixed at creation");
+    assert_eq!(h.event(&after).fee_taken, 0);
+
+    // The reverse: raising the fee later doesn't raise it for an existing event either.
+    let ix = h.ix_update_config(&admin.pubkey(), None, Some(1000), None, None);
+    assert_ok(h.send(&[ix], &[&admin]));
+    assert_eq!(h.event(&after).fee_bps, 0);
+    for (event, came, no_show) in &people {
+        h.settle_all(event, &[came.pubkey(), no_show.pubkey()]);
+    }
+}
