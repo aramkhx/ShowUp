@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShowUp design: admin</title><style>
+@font-face{font-family:'Archivo';src:url('fonts/archivo-latin-wdth-normal.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal}
+@font-face{font-family:'Archivo';src:url('fonts/archivo-latin-ext-wdth-normal.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal;unicode-range:U+0100-024F,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+
+
+<style>
+body{margin:0}
+a{color:#3A2BFF}a:hover{color:#2A1DD6}
+input[type=range]{accent-color:#3A2BFF}
+</style>
+</head><body style="margin:0">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF0F5; font-family: 'Archivo', system-ui, sans-serif; color: #17153B; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+
+  <div style="height: 64px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="8" width="24" height="16" rx="8" fill="none" stroke="#17153B" stroke-width="3.6"></rect><rect x="18" y="4.5" width="11.5" height="23" rx="3.5" fill="#FF6B2C"></rect><circle cx="23.75" cy="10" r="2.1" fill="#17153B"></circle></svg>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800; font-stretch: 125%; letter-spacing: -0.5px">Admin</h1>
+    </div>
+    <div style="height: 30px; padding: 0 12px; border-radius: 15px; background: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 650">7xKp…3fQa</div>
+  </div>
+
+  <div style="margin: 4px 16px 0; background: #17153B; color: #FFFFFF; border-radius: 24px; padding: 18px 20px">
+    <div style="font-size: 14px; color: #B9B8D6">Treasury</div>
+    <div style="margin-top: 4px; font-size: 40px; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -0.8px">3.38 <span style="font-size: 18px; font-stretch: 100%; letter-spacing: 0">USDC</span></div>
+    <div style="margin-top: 8px; font-size: 14px; color: #DAD9F2">From no-show fees at 1 settled event</div>
+  </div>
+
+  <div style="margin: 14px 16px 0; background: #FFFFFF; border-radius: 24px; padding: 18px 20px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <label for="fee" style="font-size: 15px; font-weight: 700">No-show fee</label>
+      <span style="font-size: 24px; font-weight: 800; font-stretch: 115%">10%</span>
+    </div>
+    <input id="fee" type="range" min="0" max="10" step="0.5" value="10" style="width: 100%; margin: 12px 0 0">
+    <p style="margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: #55536F">Taken only from no-shows' deposits. The program caps it at 10%, so it can never go higher.</p>
+  </div>
+
+  <div style="margin: 14px 16px 0; background: #FFFFFF; border-radius: 24px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <label for="minrep" style="font-size: 14.5px; font-weight: 650; line-height: 1.35">Smallest deposit that counts toward bands</label>
+    <div style="display: flex; align-items: baseline; gap: 6px; flex: none">
+      <input id="minrep" type="text" inputmode="decimal" value="2.00" style="width: 64px; height: 44px; border-radius: 12px; border: 0; background: #EEF0F5; text-align: center; font-family: inherit; font-size: 17px; font-weight: 750; color: #17153B">
+      <span style="font-size: 14px; font-weight: 650">USDC</span>
+    </div>
+  </div>
+
+  <div style="margin: 20px 20px 0">
+    <h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 700">Verified hosts</h2>
+    <p style="margin: 0 0 6px; font-size: 13.5px; color: #55536F">Only their events change attendees' bands.</p>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #DCDDE7">
+      <div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #3A2BFF; flex: none"></div>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 650">Campus Solana Club</div><div style="font-size: 13px; color: #55536F">6 events hosted</div></div>
+      <span style="display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; color: #3A2BFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>Verified</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #DCDDE7">
+      <div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #FFD60A; flex: none"></div>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 650">Rust Study Group</div><div style="font-size: 13px; color: #55536F">4 events hosted</div></div>
+      <button type="button" style="height: 36px; padding: 0 16px; border-radius: 12px; border: 0; background: #17153B; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Verify</button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0">
+      <div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #FF6B2C; flex: none"></div>
+      <div style="flex: 1"><div style="font-size: 15px; font-weight: 650">Design Guild</div><div style="font-size: 13px; color: #55536F">1 event hosted</div></div>
+      <button type="button" style="height: 36px; padding: 0 16px; border-radius: 12px; border: 0; background: #17153B; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Verify</button>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 22px">
+    <button type="button" style="width: 100%; height: 56px; border-radius: 18px; border: 0; background: #17153B; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Save changes</button>
+  </div>
+</div>
+</body></html>

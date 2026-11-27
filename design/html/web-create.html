@@ -1,0 +1,125 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShowUp design: web-create</title><style>
+@font-face{font-family:'Archivo';src:url('fonts/archivo-latin-wdth-normal.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal}
+@font-face{font-family:'Archivo';src:url('fonts/archivo-latin-ext-wdth-normal.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal;unicode-range:U+0100-024F,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+
+
+<style>
+body{margin:0}
+a{color:#3A2BFF}a:hover{color:#2A1DD6}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3A2BFF;outline-offset:2px}
+@media (max-width: 760px){.su-navlinks{display:none !important}}
+</style>
+</head><body style="margin:0">
+<div style="width: 100%; background: #EEF0F5; font-family: 'Archivo', system-ui, sans-serif; color: #17153B; font-variant-numeric: tabular-nums">
+  <nav aria-label="Main" style="max-width: 1200px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: #17153B">
+    <a href="WebExplore.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #17153B"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="8" width="24" height="16" rx="8" fill="none" stroke="#17153B" stroke-width="3.6"></rect><rect x="18" y="4.5" width="11.5" height="23" rx="3.5" fill="#FF6B2C"></rect><circle cx="23.75" cy="10" r="2.1" fill="#17153B"></circle></svg><span style="font-size: 23px; font-weight: 800; font-stretch: 125%; letter-spacing: -0.5px">ShowUp</span></a>
+    <div class="su-navlinks" style="display: flex; gap: 4px; flex-wrap: wrap"><a href="WebExplore.dc.html" style="height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none; color: #55536F; background: transparent">Explore</a><a href="Tickets.dc.html" style="height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none; color: #55536F; background: transparent">My tickets</a><a href="WebHost.dc.html" aria-current="page" style="height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: none; color: #17153B; background: #FFFFFF">Host</a></div>
+    <a href="Profile.dc.html" aria-label="Your profile, tier Reliable" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
+      <span style="display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px 0 10px; border-radius: 16px; background: #FF6B2C; color: #17153B; font-size: 14px; font-weight: 700; font-stretch: 85%"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF; box-shadow: inset 0 0 0 2px #17153B"></span>Reliable</span>
+      <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #3A2BFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">SM</span>
+    </a>
+  </nav>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 16px 32px 80px; box-sizing: border-box">
+    <h1 style="margin: 0; font-size: clamp(36px, 4vw, 52px); line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -1.2px">New event</h1>
+    <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+
+      <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="margin: 0; background: #17153B; color: #FFFFFF; border-radius: 28px; padding: 28px; position: relative; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; right: -70px; top: -4px; width: 160px; height: 22px; border-radius: 11px; background: #FF6B2C; transform: rotate(-24deg); display: flex; align-items: center; padding-left: 22px; box-sizing: border-box; font-size: 11.5px; font-weight: 700; font-stretch: 62%; color: #17153B; white-space: nowrap">ShowUp</div>
+    <div aria-hidden="true" style="position: absolute; right: -64px; top: 26px; width: 120px; height: 22px; border-radius: 11px; background: #FFD60A; transform: rotate(-24deg)"></div>
+    <div style="position: relative; max-width: 440px">
+      <div style="font-size: 13.5px; font-weight: 650; color: #FFD60A">Already on Luma?</div>
+      <label for="w-luma" style="display: block; margin-top: 4px; font-size: 30px; line-height: 1.08; font-weight: 800; font-stretch: 115%; letter-spacing: -0.4px">Bring your event over in one paste</label>
+    </div>
+    <div style="position: relative; margin-top: 16px; height: 62px; border-radius: 17px; background: #FFFFFF; display: flex; align-items: center; padding: 0 6px 0 14px; gap: 10px; box-sizing: border-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55536F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
+      <input id="w-luma" type="url" value="lu.ma/builders-meetup" style="flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent; font-family: inherit; font-size: 15.5px; color: #17153B">
+      <button type="button" style="height: 50px; padding: 0 18px; border-radius: 13px; border: 0; background: #17153B; color: #FFFFFF; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; flex: none">Import</button>
+    </div>
+    <div style="position: relative; margin-top: 16px; font-size: 13px; color: #B9B8D6">Copied over</div>
+    <div style="position: relative; margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 560px"><span style="height: 30px; border-radius: 15px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>Name</span><span style="height: 30px; border-radius: 15px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>Date</span><span style="height: 30px; border-radius: 15px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>Place</span><span style="height: 30px; border-radius: 15px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>About</span><span style="height: 30px; border-radius: 15px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>Cover</span></div>
+  </div>
+
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 24px 26px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 800; font-stretch: 112%">Banner</h2>
+            <div style="font-size: 14px; color: #55536F">Shows on your event page and in Explore</div>
+          </div>
+          <div style="margin-top: 14px; position: relative; height: 300px; border-radius: 24px; overflow: hidden; background: #17153B">
+            <img src="assets/builders-meetup.jpg" alt="Banner preview: string lights over a rooftop crowd" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+            <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,14,42,0.35) 0%, rgba(15,14,42,0) 30%, rgba(15,14,42,0.15) 55%, rgba(15,14,42,0.85) 100%)"></div>
+            <div style="position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: space-between; gap: 8px">
+              <span style="height: 36px; padding: 0 14px 0 12px; border-radius: 18px; background: rgba(15,14,42,0.55); color: #FFFFFF; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M3 12h18"></path><path d="M9 6l3-3 3 3"></path><path d="M9 18l3 3 3-3"></path><path d="M6 9l-3 3 3 3"></path><path d="M18 9l3 3-3 3"></path></svg>Drag to reposition</span>
+              <button type="button" style="height: 36px; padding: 0 14px 0 12px; border-radius: 18px; border: 0; background: #FFFFFF; color: #17153B; font-family: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Change photo</button>
+            </div>
+            <div style="position: absolute; left: 24px; bottom: 22px; color: #FFFFFF">
+              <div style="font-size: 15px; font-weight: 600; opacity: 0.92">Wed 16 Dec, 19:00</div>
+              <div style="margin-top: 2px; font-size: 40px; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -1px">Builders meetup</div>
+            </div>
+          </div>
+          <div role="radiogroup" aria-label="Banner" style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+          <button type="button" role="radio" aria-checked="true" style="width: 84px; height: 56px; padding: 0; border: 0; border-radius: 15px; overflow: hidden; position: relative; cursor: pointer; flex: none; box-shadow: 0 0 0 3px #EEF0F5, 0 0 0 5.5px #17153B"><img src="assets/builders-meetup.jpg" alt="Your photo" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></button>
+          <button type="button" role="radio" aria-checked="false" style="width: 84px; height: 56px; padding: 0; border: 0; border-radius: 15px; overflow: hidden; position: relative; cursor: pointer; flex: none; "><span aria-hidden="true" style="position: absolute; inset: 0; background: #3A2BFF"></span><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 18px; height: 9px; background: #FF6B2C; transform: rotate(-8deg)"></span><span aria-hidden="true" style="position: absolute; right: 5px; top: -8px; font-size: 58px; line-height: 1; font-weight: 800; font-stretch: 62%; color: rgba(255,255,255,0.3)">16</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Blue poster</span></button>
+          <button type="button" role="radio" aria-checked="false" style="width: 84px; height: 56px; padding: 0; border: 0; border-radius: 15px; overflow: hidden; position: relative; cursor: pointer; flex: none; "><span aria-hidden="true" style="position: absolute; inset: 0; background: #FFD60A"></span><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 18px; height: 9px; background: #17153B; transform: rotate(-8deg)"></span><span aria-hidden="true" style="position: absolute; right: 5px; top: -8px; font-size: 58px; line-height: 1; font-weight: 800; font-stretch: 62%; color: rgba(23,21,59,0.22)">16</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Gold poster</span></button>
+          <button type="button" role="radio" aria-checked="false" style="width: 84px; height: 56px; padding: 0; border: 0; border-radius: 15px; overflow: hidden; position: relative; cursor: pointer; flex: none; "><span aria-hidden="true" style="position: absolute; inset: 0; background: #17153B"></span><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 18px; height: 9px; background: #FFD60A; transform: rotate(-8deg)"></span><span aria-hidden="true" style="position: absolute; right: 5px; top: -8px; font-size: 58px; line-height: 1; font-weight: 800; font-stretch: 62%; color: rgba(255,255,255,0.2)">16</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ink poster</span></button>
+            <button type="button" aria-label="Upload a new photo" style="width: 84px; height: 56px; border-radius: 15px; border: 1.5px dashed #A9A8C0; background: transparent; color: #17153B; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 14px; color: #55536F">Looks sharpest at 1200 × 675 or bigger. No photo? Pick a ShowUp poster.</p>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 24px 26px; display: flex; flex-wrap: wrap; gap: 16px">
+          <h2 style="flex: 1 1 100%; margin: 0; font-size: 20px; font-weight: 800; font-stretch: 112%">Details</h2>
+          <div style="flex: 1 1 100%; min-width: 0"><label for="w-name" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Event name</label><input id="w-name" type="text" value="Builders meetup" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF"></div>
+          <div style="flex: 1 1 160px; min-width: 0"><label for="w-date" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Date</label><input id="w-date" type="text" value="Wed 16 Dec" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF"></div>
+          <div style="flex: 1 1 100px; min-width: 0"><label for="w-start" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Starts</label><input id="w-start" type="text" value="19:00" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF"></div>
+          <div style="flex: 1 1 100px; min-width: 0"><label for="w-end" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Ends</label><input id="w-end" type="text" value="22:00" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF"></div>
+          <div style="flex: 1 1 100%; min-width: 0"><label for="w-place" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Place</label><input id="w-place" type="text" value="Rooftop café, Student Union" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF"></div>
+          <div style="flex: 1 1 200px; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Spots</span>
+            <div style="height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; box-sizing: border-box">
+              <button type="button" aria-label="Fewer spots" style="width: 42px; height: 42px; border-radius: 12px; border: 0; background: #EEF0F5; font-size: 22px; color: #17153B; cursor: pointer">−</button>
+              <span style="font-size: 18px; font-weight: 800">80</span>
+              <button type="button" aria-label="More spots" style="width: 42px; height: 42px; border-radius: 12px; border: 0; background: #EEF0F5; font-size: 22px; color: #17153B; cursor: pointer">+</button>
+            </div>
+          </div>
+          <div style="flex: 1 1 240px; min-width: 0"><label for="w-cancel" style="display: block; font-size: 14px; font-weight: 650; margin-bottom: 7px">Free cancellation until</label><div style="position: relative"><select id="w-cancel" style="width: 100%; box-sizing: border-box; height: 54px; border-radius: 15px; border: 1.5px solid #E3E4EC; padding: 0 16px; font-family: inherit; font-size: 16px; color: #17153B; background: #FFFFFF; padding-right: 50px; appearance: none; cursor: pointer"><option>24 hours before it starts</option><option>48 hours before it starts</option><option>1 hour before it starts</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17153B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 18px; top: 50%; margin-top: -9px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+        </div>
+
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 24px 26px">
+          <label for="w-deposit" style="display: block; font-size: 20px; font-weight: 800; font-stretch: 112%">Deposit</label>
+          <div style="margin-top: 10px; display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #17153B; padding-bottom: 8px; max-width: 360px">
+            <input id="w-deposit" type="text" inputmode="decimal" value="10.00" style="width: 200px; border: 0; padding: 0; font-family: inherit; font-size: 56px; font-weight: 800; font-stretch: 125%; color: #17153B; background: transparent">
+            <span style="font-size: 20px; font-weight: 700">USDC</span>
+          </div>
+          <div style="margin-top: 18px; font-size: 14px; color: #55536F">What each band locks</div>
+          <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+            <div><div style="height: 12px; border-radius: 6px; background: #FFD60A"></div><div style="margin-top: 8px; font-size: 18px; font-weight: 800">2.50</div><div style="font-size: 13px; color: #55536F">Trusted</div></div><div><div style="height: 12px; border-radius: 6px; background: #FF6B2C"></div><div style="margin-top: 8px; font-size: 18px; font-weight: 800">5.00</div><div style="font-size: 13px; color: #55536F">Reliable</div></div><div><div style="height: 12px; border-radius: 6px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #A9A8C0"></div><div style="margin-top: 8px; font-size: 18px; font-weight: 800">10.00</div><div style="font-size: 13px; color: #55536F">New</div></div><div><div style="height: 12px; border-radius: 6px; background: #D32F32"></div><div style="margin-top: 8px; font-size: 18px; font-weight: 800">15.00</div><div style="font-size: 13px; color: #55536F">Flaky</div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside style="flex: 1 1 320px; max-width: 400px; min-width: 0; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="font-size: 14px; font-weight: 650; color: #55536F">How it looks in Explore</div>
+        <div style="background: #FFFFFF; border-radius: 26px; padding: 10px 10px 18px">
+          <div style="height: 180px; border-radius: 18px; overflow: hidden; background: #17153B"><img src="assets/builders-meetup.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+          <div style="padding: 14px 8px 0">
+            <div style="font-size: 14px; font-weight: 600; color: #3A2BFF">Wed 16 Dec, 19:00</div>
+            <div style="margin-top: 4px; font-size: 21px; font-weight: 800; font-stretch: 112%">Builders meetup</div>
+            <div style="margin-top: 4px; font-size: 14px; color: #55536F">Rooftop café, Student Union</div>
+            <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center">
+              <span style="height: 30px; padding: 0 12px; border-radius: 15px; background: #EEF0F5; font-size: 14px; font-weight: 700; display: flex; align-items: center">From 2.50 USDC</span>
+              <span style="font-size: 14px; color: #55536F">80 spots</span>
+            </div>
+          </div>
+        </div>
+        <ul style="margin: 0; padding: 18px 20px; list-style: none; background: #E4E2FF; border-radius: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4">
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A2BFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M20 6L9 17l-5-5"></path></svg><span>You're a verified host, so this event builds attendees' bands.</span></li>
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A2BFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M20 6L9 17l-5-5"></path></svg><span>Deposits stay in the event's vault. You never receive them.</span></li>
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A2BFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M20 6L9 17l-5-5"></path></svg><span>Your door scanner gets its own key, so check-in has no wallet pop-ups.</span></li>
+        </ul>
+        <a href="WebHost.dc.html" style="height: 60px; border-radius: 20px; background: #17153B; color: #FFFFFF; font-size: 18px; font-weight: 750; display: flex; align-items: center; justify-content: center; text-decoration: none">Create event</a>
+      </aside>
+    </div>
+  </main>
+</div>
+</body></html>
