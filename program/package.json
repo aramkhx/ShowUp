@@ -1,0 +1,30 @@
+{
+  "name": "@showup/program",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "anchor build --arch v2",
+    "test": "anchor build --arch v2 && anchor test --skip-build",
+    "sync-idl": "sh scripts/sync-idl.sh",
+    "verify-host": "tsx scripts/verify-host.ts",
+    "seed-trusted": "tsx scripts/seed-trusted.ts",
+    "typecheck": "tsc --noEmit",
+    "deploy-program": "sh scripts/deploy.sh",
+    "init-config": "tsx scripts/init-config.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "bn.js": "^5",
+    "bs58": "^6",
+    "dotenv": "^16"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -27,3 +27,6 @@ coverage/
 # Local working docs (build plan and original brief), kept off GitHub
 PLAN.md
 docs/BRIEF.md
+
+# Local validator addresses change on every reset
+program/deployments/localnet.json
