@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+target/
+.anchor/
+test-ledger/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: env files, keypairs, wallets
+.env
+.env.*
+!.env.example
+*-keypair.json
+id.json
+keys/
+
+# Tooling
+.DS_Store
+.vercel/
+playwright-report/
+test-results/
+coverage/
+.claude/
+
+# Local working docs (build plan and original brief), kept off GitHub
+PLAN.md
+docs/BRIEF.md
