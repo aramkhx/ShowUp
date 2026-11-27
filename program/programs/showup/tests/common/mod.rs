@@ -1,0 +1,356 @@
+//! LiteSVM harness shared by the integration tests.
+#![allow(dead_code)]
+
+use {
+    anchor_lang::{
+        prelude::{Clock, Pubkey},
+        solana_program::{bpf_loader_upgradeable, instruction::Instruction, system_program},
+        AccountDeserialize, AccountSerialize, InstructionData, Space, ToAccountMetas,
+    },
+    anchor_spl::associated_token,
+    litesvm::LiteSVM,
+    litesvm_token::{
+        get_spl_account, spl_token::state::Account as SplAccount, CreateAssociatedTokenAccount,
+        CreateMint, MintTo,
+    },
+    showup::{error::ShowUpError, state::*},
+    solana_keypair::Keypair,
+    solana_message::{Message, VersionedMessage},
+    solana_signer::Signer,
+    solana_transaction::versioned::VersionedTransaction,
+};
+
+pub const USDC: u64 = 1_000_000;
+/// Arbitrary fixed start time for every test.
+pub const T0: i64 = 1_800_000_000;
+pub const HOUR: i64 = 3600;
+pub const DAY: i64 = 24 * HOUR;
+pub const DEFAULT_FEE_BPS: u16 = 1000;
+pub const DEFAULT_MIN_REP: u64 = 2 * USDC;
+
+pub type TxResult = Result<(), String>;
+
+pub struct H {
+    pub svm: LiteSVM,
+    pub admin: Keypair,
+    pub mint_authority: Keypair,
+    pub mint: Pubkey,
+    pub treasury: Pubkey,
+}
+
+// ---------- PDAs ----------
+
+pub fn pid() -> Pubkey {
+    showup::id()
+}
+pub fn config_pda() -> Pubkey {
+    Pubkey::find_program_address(&[showup::CONFIG_SEED], &pid()).0
+}
+pub fn host_pda(host: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[showup::HOST_SEED, host.as_ref()], &pid()).0
+}
+pub fn event_pda(host: &Pubkey, event_id: u64) -> Pubkey {
+    Pubkey::find_program_address(
+        &[showup::EVENT_SEED, host.as_ref(), &event_id.to_le_bytes()],
+        &pid(),
+    )
+    .0
+}
+pub fn vault_pda(event: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[showup::VAULT_SEED, event.as_ref()], &pid()).0
+}
+pub fn reg_pda(event: &Pubkey, attendee: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(
+        &[showup::REG_SEED, event.as_ref(), attendee.as_ref()],
+        &pid(),
+    )
+    .0
+}
+pub fn profile_pda(user: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[showup::PROFILE_SEED, user.as_ref()], &pid()).0
+}
+pub fn program_data_pda() -> Pubkey {
+    Pubkey::find_program_address(&[pid().as_ref()], &bpf_loader_upgradeable::ID).0
+}
+pub fn ata(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+    associated_token::get_associated_token_address(owner, mint)
+}
+
+fn ix(data: impl InstructionData, accounts: impl ToAccountMetas) -> Instruction {
+    Instruction::new_with_bytes(pid(), &data.data(), accounts.to_account_metas(None))
+}
+
+// ---------- Errors ----------
+
+pub fn code(e: ShowUpError) -> u32 {
+    anchor_lang::error::ERROR_CODE_OFFSET + e as u32
+}
+
+/// Assert a transaction failed with this ShowUp error.
+#[track_caller]
+pub fn assert_err(res: TxResult, e: ShowUpError) {
+    let want = format!("Custom({})", code(e));
+    match res {
+        Ok(()) => panic!("expected {e:?} ({want}), but the transaction succeeded"),
+        Err(msg) => assert!(msg.contains(&want), "expected {e:?} ({want}), got:\n{msg}"),
+    }
+}
+
+#[track_caller]
+pub fn assert_ok(res: TxResult) {
+    if let Err(msg) = res {
+        panic!("transaction failed:\n{msg}");
+    }
+}
+
+// ---------- Harness ----------
+
+impl H {
+    /// Program loaded, admin set as upgrade authority, 6-decimal USDC mint,
+    /// admin-owned treasury ATA, clock at T0. Config is NOT initialized.
+    pub fn new() -> Self {
+        let mut svm = LiteSVM::new();
+        let bytes = include_bytes!(concat!(env!("CARGO_TARGET_TMPDIR"), "/../deploy/showup.so"));
+        svm.add_program(pid(), bytes).unwrap();
+
+        let admin = Keypair::new();
+        svm.airdrop(&admin.pubkey(), 100_000_000_000).unwrap();
+
+        // LiteSVM deploys with no upgrade authority. Make the admin the authority:
+        // ProgramData layout = u32 tag | u64 slot | u8 option tag | 32-byte pubkey.
+        let pd = program_data_pda();
+        let mut acc = svm.get_account(&pd).unwrap();
+        acc.data[12] = 1;
+        acc.data[13..45].copy_from_slice(admin.pubkey().as_ref());
+        svm.set_account(pd, acc).unwrap();
+
+        let mint_authority = Keypair::new();
+        let mint = CreateMint::new(&mut svm, &admin)
+            .authority(&mint_authority.pubkey())
+            .decimals(6)
+            .send()
+            .unwrap();
+        let treasury = CreateAssociatedTokenAccount::new(&mut svm, &admin, &mint)
+            .owner(&admin.pubkey())
+            .send()
+            .unwrap();
+
+        let mut h = H {
+            svm,
+            admin,
+            mint_authority,
+            mint,
+            treasury,
+        };
+        h.warp_to(T0);
+        h
+    }
+
+    /// `new()` plus initialize_config(fee 10%, min reputation deposit 2 USDC).
+    pub fn initialized() -> Self {
+        let mut h = Self::new();
+        let ix = h.ix_initialize_config(
+            &h.admin.pubkey(),
+            &h.treasury,
+            &h.mint,
+            DEFAULT_FEE_BPS,
+            DEFAULT_MIN_REP,
+        );
+        let admin = h.admin.insecure_clone();
+        assert_ok(h.send(&[ix], &[&admin]));
+        h
+    }
+
+    pub fn now(&self) -> i64 {
+        self.svm.get_sysvar::<Clock>().unix_timestamp
+    }
+
+    pub fn warp_to(&mut self, ts: i64) {
+        let mut clock = self.svm.get_sysvar::<Clock>();
+        clock.unix_timestamp = ts;
+        self.svm.set_sysvar(&clock);
+    }
+
+    /// Sends one transaction; the first signer pays. Errors carry the logs.
+    pub fn send(&mut self, ixs: &[Instruction], signers: &[&Keypair]) -> TxResult {
+        let payer = signers[0].pubkey();
+        let msg = Message::new_with_blockhash(ixs, Some(&payer), &self.svm.latest_blockhash());
+        let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), signers).unwrap();
+        let res = self.svm.send_transaction(tx);
+        // A fresh blockhash lets tests resend identical transactions.
+        self.svm.expire_blockhash();
+        res.map(|_| ())
+            .map_err(|e| format!("{:?}\n{}", e.err, e.meta.logs.join("\n")))
+    }
+
+    /// New wallet with SOL, an ATA and `usdc` base units of USDC.
+    pub fn user(&mut self, usdc: u64) -> (Keypair, Pubkey) {
+        let kp = Keypair::new();
+        self.svm.airdrop(&kp.pubkey(), 10_000_000_000).unwrap();
+        let token = CreateAssociatedTokenAccount::new(&mut self.svm, &kp, &self.mint)
+            .owner(&kp.pubkey())
+            .send()
+            .unwrap();
+        if usdc > 0 {
+            self.mint_to(&token, usdc);
+        }
+        (kp, token)
+    }
+
+    pub fn mint_to(&mut self, token: &Pubkey, amount: u64) {
+        let mint = self.mint;
+        MintTo::new(&mut self.svm, &self.admin, &mint, token, amount)
+            .owner(&self.mint_authority)
+            .send()
+            .unwrap();
+    }
+
+    /// A second mint, for wrong-mint tests.
+    pub fn other_mint(&mut self) -> Pubkey {
+        CreateMint::new(&mut self.svm, &self.admin)
+            .authority(&self.mint_authority.pubkey())
+            .decimals(6)
+            .send()
+            .unwrap()
+    }
+
+    pub fn token_account(&mut self, owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+        CreateAssociatedTokenAccount::new(&mut self.svm, &self.admin, mint)
+            .owner(owner)
+            .send()
+            .unwrap()
+    }
+
+    pub fn balance(&self, token: &Pubkey) -> u64 {
+        get_spl_account::<SplAccount>(&self.svm, token)
+            .unwrap()
+            .amount
+    }
+
+    pub fn lamports(&self, key: &Pubkey) -> u64 {
+        self.svm.get_account(key).map(|a| a.lamports).unwrap_or(0)
+    }
+
+    pub fn exists(&self, key: &Pubkey) -> bool {
+        self.svm
+            .get_account(key)
+            .map(|a| a.lamports > 0)
+            .unwrap_or(false)
+    }
+
+    pub fn fetch<T: AccountDeserialize>(&self, key: &Pubkey) -> T {
+        let acc = self
+            .svm
+            .get_account(key)
+            .unwrap_or_else(|| panic!("account {key} not found"));
+        T::try_deserialize(&mut acc.data.as_slice()).unwrap()
+    }
+
+    /// Writes a program-owned account directly (e.g. a UserProfile with history).
+    pub fn put<T: AccountSerialize>(&mut self, key: &Pubkey, value: &T, space: usize) {
+        let mut data = Vec::with_capacity(space);
+        value.try_serialize(&mut data).unwrap();
+        data.resize(space, 0);
+        // Reuse an existing account as a template to avoid naming the Account type.
+        let mut acc = self.svm.get_account(&self.admin.pubkey()).unwrap();
+        acc.lamports = self.svm.minimum_balance_for_rent_exemption(space);
+        acc.owner = pid();
+        acc.executable = false;
+        acc.data = data;
+        self.svm.set_account(*key, acc).unwrap();
+    }
+
+    /// Gives `user` a reputation record.
+    pub fn set_profile(&mut self, user: &Pubkey, attended: u32, no_shows: u32) {
+        let key = profile_pda(user);
+        let bump = Pubkey::find_program_address(&[showup::PROFILE_SEED, user.as_ref()], &pid()).1;
+        let profile = UserProfile {
+            user: *user,
+            attended,
+            no_shows,
+            created_at: T0,
+            bump,
+        };
+        self.put(&key, &profile, 8 + UserProfile::INIT_SPACE);
+    }
+
+    // ---------- Instruction builders ----------
+
+    pub fn ix_initialize_config(
+        &self,
+        admin: &Pubkey,
+        treasury: &Pubkey,
+        treasury_mint: &Pubkey,
+        fee_bps: u16,
+        min_reputation_deposit: u64,
+    ) -> Instruction {
+        ix(
+            showup::instruction::InitializeConfig {
+                fee_bps,
+                min_reputation_deposit,
+            },
+            showup::accounts::InitializeConfig {
+                admin: *admin,
+                config: config_pda(),
+                treasury: *treasury,
+                treasury_mint: *treasury_mint,
+                program: pid(),
+                program_data: program_data_pda(),
+                system_program: system_program::ID,
+            },
+        )
+    }
+
+    pub fn ix_update_config(
+        &self,
+        admin: &Pubkey,
+        new_treasury: Option<Pubkey>,
+        fee_bps: Option<u16>,
+        min_reputation_deposit: Option<u64>,
+        new_admin: Option<Pubkey>,
+    ) -> Instruction {
+        ix(
+            showup::instruction::UpdateConfig {
+                fee_bps,
+                min_reputation_deposit,
+                new_admin,
+            },
+            showup::accounts::UpdateConfig {
+                admin: *admin,
+                config: config_pda(),
+                new_treasury,
+            },
+        )
+    }
+
+    pub fn ix_set_host_verified(
+        &self,
+        admin: &Pubkey,
+        host: &Pubkey,
+        verified: bool,
+    ) -> Instruction {
+        ix(
+            showup::instruction::SetHostVerified {
+                host: *host,
+                verified,
+            },
+            showup::accounts::SetHostVerified {
+                admin: *admin,
+                config: config_pda(),
+                host_profile: host_pda(host),
+                system_program: system_program::ID,
+            },
+        )
+    }
+
+    /// Admin verifies (or unverifies) a host.
+    pub fn verify_host(&mut self, host: &Pubkey, verified: bool) {
+        let admin = self.admin.insecure_clone();
+        let ix = self.ix_set_host_verified(&admin.pubkey(), host, verified);
+        assert_ok(self.send(&[ix], &[&admin]));
+    }
+
+    pub fn config(&self) -> Config {
+        self.fetch(&config_pda())
+    }
+}
