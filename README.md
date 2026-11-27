@@ -32,7 +32,16 @@ _To be written in step 13._
 
 ## Program ID and explorer links
 
-_To be written in step 13._
+Deployed on **Solana devnet** (Anchor 1.2.2, SBPF v2):
+
+| What | Address |
+|---|---|
+| Program | [`BgpN4BDbJAvGU3oarDD77JuZ91MLbSXgVxifgpsfERm8`](https://explorer.solana.com/address/BgpN4BDbJAvGU3oarDD77JuZ91MLbSXgVxifgpsfERm8?cluster=devnet) |
+| Test USDC mint | [`92y3yFPF7KpAvE1A2Wj6eHrbiTuoLifBgDxCYwVXXvGJ`](https://explorer.solana.com/address/92y3yFPF7KpAvE1A2Wj6eHrbiTuoLifBgDxCYwVXXvGJ?cluster=devnet) |
+| Config | [`329w9Us88VPqUXoenTHrah3ccehc4NgjvJ5KePCE8ZcX`](https://explorer.solana.com/address/329w9Us88VPqUXoenTHrah3ccehc4NgjvJ5KePCE8ZcX?cluster=devnet) |
+| Treasury | [`97Yoz23AygcfAqoAfWr42gtXa4veA8BVRHqdc4GiZKw9`](https://explorer.solana.com/address/97Yoz23AygcfAqoAfWr42gtXa4veA8BVRHqdc4GiZKw9?cluster=devnet) |
+
+All public addresses are in [`program/deployments/devnet.json`](program/deployments/devnet.json).
 
 ## Run it locally
 

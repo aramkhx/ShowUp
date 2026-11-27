@@ -1,0 +1,10 @@
+{
+  "cluster": "devnet",
+  "programId": "BgpN4BDbJAvGU3oarDD77JuZ91MLbSXgVxifgpsfERm8",
+  "admin": "DCKqjB93sUEcF1rvwojGgWoGWJKS76gnkaLNGtxRDEuB",
+  "usdcMint": "92y3yFPF7KpAvE1A2Wj6eHrbiTuoLifBgDxCYwVXXvGJ",
+  "treasury": "97Yoz23AygcfAqoAfWr42gtXa4veA8BVRHqdc4GiZKw9",
+  "config": "329w9Us88VPqUXoenTHrah3ccehc4NgjvJ5KePCE8ZcX",
+  "demoHost": "74gSEY7yyAxZpqAjTwxJ64jjkxxznCrTn1ZcLDyuRAQH",
+  "demoTrusted": "4sA5hDBv2jaU43E147SbzSgEEZ4fhqCr9wR4kLY7Mv29"
+}
