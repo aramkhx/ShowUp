@@ -7,13 +7,13 @@ use {
         solana_program::{bpf_loader_upgradeable, instruction::Instruction, system_program},
         AccountDeserialize, AccountSerialize, InstructionData, Space, ToAccountMetas,
     },
-    anchor_spl::associated_token,
+    anchor_spl::{associated_token, token},
     litesvm::LiteSVM,
     litesvm_token::{
         get_spl_account, spl_token::state::Account as SplAccount, CreateAssociatedTokenAccount,
         CreateMint, MintTo,
     },
-    showup::{error::ShowUpError, state::*},
+    showup::{error::ShowUpError, state::*, CreateEventArgs},
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
     solana_signer::Signer,
@@ -352,5 +352,88 @@ impl H {
 
     pub fn config(&self) -> Config {
         self.fetch(&config_pda())
+    }
+
+    // ---------- Events ----------
+
+    /// Default schedule relative to now: cancel deadline +1 day, start +2 days,
+    /// check-in closes 3 hours after start.
+    pub fn default_args(&self, base_deposit: u64, capacity: u32) -> CreateEventArgs {
+        let now = self.now();
+        let start_ts = now + 2 * DAY;
+        CreateEventArgs {
+            base_deposit,
+            capacity,
+            start_ts,
+            cancel_deadline: now + DAY,
+            checkin_close_ts: start_ts + 3 * HOUR,
+            scanner_key: Pubkey::default(),
+        }
+    }
+
+    pub fn ix_create_event(
+        &self,
+        host: &Pubkey,
+        event_id: u64,
+        mint: &Pubkey,
+        args: CreateEventArgs,
+    ) -> Instruction {
+        let event = event_pda(host, event_id);
+        ix(
+            showup::instruction::CreateEvent { event_id, args },
+            showup::accounts::CreateEvent {
+                host: *host,
+                config: config_pda(),
+                host_profile: host_pda(host),
+                event,
+                mint: *mint,
+                vault: vault_pda(&event),
+                token_program: token::ID,
+                system_program: system_program::ID,
+            },
+        )
+    }
+
+    /// Creates an event with the default schedule and returns its PDA.
+    pub fn create_event(
+        &mut self,
+        host: &Keypair,
+        event_id: u64,
+        base: u64,
+        capacity: u32,
+    ) -> Pubkey {
+        let args = self.default_args(base, capacity);
+        self.create_event_with(host, event_id, args)
+    }
+
+    pub fn create_event_with(
+        &mut self,
+        host: &Keypair,
+        event_id: u64,
+        args: CreateEventArgs,
+    ) -> Pubkey {
+        let mint = self.mint;
+        let ix = self.ix_create_event(&host.pubkey(), event_id, &mint, args);
+        assert_ok(self.send(&[ix], &[host]));
+        event_pda(&host.pubkey(), event_id)
+    }
+
+    pub fn ix_set_scanner_key(
+        &self,
+        host: &Pubkey,
+        event: &Pubkey,
+        new_key: &Pubkey,
+    ) -> Instruction {
+        ix(
+            showup::instruction::SetScannerKey { new_key: *new_key },
+            showup::accounts::SetScannerKey {
+                host: *host,
+                event: *event,
+            },
+        )
+    }
+
+    pub fn event(&self, event: &Pubkey) -> Event {
+        self.fetch(event)
     }
 }

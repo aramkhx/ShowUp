@@ -50,4 +50,16 @@ pub mod showup {
     ) -> Result<()> {
         instructions::set_host_verified::handle_set_host_verified(ctx, host, verified)
     }
+
+    pub fn create_event(
+        ctx: Context<CreateEvent>,
+        event_id: u64,
+        args: CreateEventArgs,
+    ) -> Result<()> {
+        instructions::create_event::handle_create_event(ctx, event_id, args)
+    }
+
+    pub fn set_scanner_key(ctx: Context<SetScannerKey>, new_key: Pubkey) -> Result<()> {
+        instructions::set_scanner_key::handle_set_scanner_key(ctx, new_key)
+    }
 }
