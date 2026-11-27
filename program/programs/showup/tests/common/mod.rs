@@ -669,6 +669,13 @@ impl H {
         self.send(&[ix], &[&payer])
     }
 
+    /// close_event without reading the event first (for already-closed events).
+    pub fn try_close_event_raw(&mut self, event: &Pubkey, host: &Pubkey) -> TxResult {
+        let payer = self.payer();
+        let ix = self.ix_close_event(event, host);
+        self.send(&[ix], &[&payer])
+    }
+
     /// A fresh wallet with SOL only, for permissionless calls.
     pub fn payer(&mut self) -> Keypair {
         let kp = Keypair::new();
