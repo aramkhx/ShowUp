@@ -235,7 +235,7 @@ export function TicketScreen({ pda: pdaText }: { pda: string }) {
           </div>
           {code && !attended && status === "open" ? (
             <div aria-hidden="true" className="mt-2.5 h-1 overflow-hidden rounded-sm bg-line">
-              <div className="h-1 rounded-sm bg-signal transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${(remaining / WINDOW_SECONDS) * 100}%` }} />
+              <div className="h-1 rounded-sm bg-signal transition-[width] duration-1000 ease-linear" style={{ width: `${(remaining / WINDOW_SECONDS) * 100}%` }} />
             </div>
           ) : null}
         </TicketTag>

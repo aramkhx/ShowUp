@@ -121,7 +121,7 @@ export function ProfileScreen() {
         </button>
       </div>
 
-      <Wristband tier={tier} height={120} rotate={-5} className="-mx-3 mt-9 animate-band-in motion-reduce:animate-none" style={{ "--band-rotate": "-5deg" } as React.CSSProperties} />
+      <Wristband tier={tier} height={120} rotate={-5} className="-mx-3 mt-9 animate-band-in" style={{ "--band-rotate": "-5deg" } as React.CSSProperties} />
 
       <p className="m-0 mt-8 px-5 text-[16px] leading-[1.45]">
         You lock {String(TIER_PCT[tier])}% at events from verified hosts. {NEXT_STEP[tier]}

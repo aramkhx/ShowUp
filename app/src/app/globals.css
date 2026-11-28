@@ -99,7 +99,9 @@
   }
 }
 
-/* Motion is decoration only: everything stops under reduced motion. */
+/* Motion is decoration only: everything stops under reduced motion. This is the one
+   pattern for CSS motion (no per-element motion-reduce classes); JS motion such as the
+   after-event count-up checks prefers-reduced-motion itself. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

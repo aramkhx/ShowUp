@@ -182,7 +182,7 @@ function WaitingSheet({ open }: { open: boolean }) {
   return (
     <Sheet open={open} onClose={flow.cancel} titleId="wait-title">
       <div className="relative mx-auto mt-7 flex h-20 w-20 items-center justify-center rounded-[28px] bg-ink text-white">
-        <span aria-hidden="true" className="absolute inset-2 animate-pulse rounded-[28px] bg-signal opacity-20 motion-reduce:animate-none" />
+        <span aria-hidden="true" className="absolute inset-2 animate-pulse rounded-[28px] bg-signal opacity-20" />
         <Icon name="wallet" size={34} />
       </div>
       <div className="mt-[22px]">
@@ -192,7 +192,7 @@ function WaitingSheet({ open }: { open: boolean }) {
         <p className={`${TEXT} mx-auto max-w-[300px] text-center`}>Your wallet app is open. Tap Connect there, then come back here.</p>
       </div>
       <div role="status" className="mt-6 flex items-center justify-center gap-3 text-[15px] font-bold">
-        <span aria-hidden="true" className="h-[18px] w-[18px] animate-spin rounded-full border-[3px] border-line border-t-signal motion-reduce:animate-none" />
+        <span aria-hidden="true" className="h-[18px] w-[18px] animate-spin rounded-full border-[3px] border-line border-t-signal" />
         Waiting for your wallet
       </div>
       <Button variant="secondary" size="md" block className="mt-8 h-[52px]" onClick={flow.cancel}>

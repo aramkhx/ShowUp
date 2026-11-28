@@ -366,7 +366,7 @@ function Camera({ paused, onCode }: { paused: boolean; onCode: (code: string) =>
       {paused || error ? null : (
         <div
           aria-hidden="true"
-          className="absolute left-2.5 right-2.5 top-3 z-[2] h-[3px] rounded-sm bg-money animate-scan motion-reduce:animate-none"
+          className="absolute left-2.5 right-2.5 top-3 z-[2] h-[3px] rounded-sm bg-money animate-scan"
           style={{ "--scan-distance": "270px" } as React.CSSProperties}
         />
       )}
