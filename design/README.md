@@ -40,6 +40,12 @@ This folder is the source of truth for how ShowUp looks. Build every screen to m
 | no-wallet | No wallet reachable here (iPhone browsers, no wallet installed) |
 | your-name | One-time "What should hosts call you?" after the first connect |
 | web-connect-wallet | Browser: connect window over the Explore page |
+| not-enough-usdc-new-wallet | Not enough USDC, brand-new wallet (no USDC, no SOL) |
+| pollar-sign-in | Add USDC with Pollar, step 1: sign in with Google or email |
+| pollar-email-code | Step 1b: enter the email code |
+| pollar-add-usdc | Step 2: add USDC to the Pollar wallet (test USDC on devnet) |
+| pollar-send | Step 3: send USDC and SOL to the ShowUp wallet |
+| pollar-done | Done: ready to RSVP |
 
 ## Connecting a wallet
 
@@ -77,3 +83,16 @@ Wallet icons: the lettered tiles (P, S, B) in the designs are stand-ins. In the 
 Type: Archivo only. Display and money at width 125, weight 800. Band print at width 62. Body at width 100.
 
 Motion respects `prefers-reduced-motion`.
+
+## Add USDC with Pollar
+
+Optional flow (PLAN.md step 12). It starts from "Add USDC with Pollar" on `not-enough-usdc` or `not-enough-usdc-new-wallet` and ends back on Confirm RSVP. The Pollar screens show a brand-new student: 0 USDC and 0 SOL, deposit 5.00 USDC.
+
+- `not-enough-usdc-new-wallet`: when both USDC and SOL are short (`rsvpShortfall`), "Add USDC with Pollar" becomes the primary button. "Get devnet SOL" links the devnet SOL faucet. When only USDC is short, use `not-enough-usdc`, where Pollar is the outline button.
+- `pollar-sign-in`: "Continue with Google" calls `pollar.login({ provider: 'google' })`. The email path is our own UI on Pollar's step calls: `beginEmailLogin()`, then `sendEmailCode(email)`.
+- `pollar-email-code`: `verifyEmailCode(code)`. Build it as one input with `autocomplete="one-time-code"` and `inputmode="numeric"`, not one box per digit. "Send a new code" calls `sendEmailCode` again. "Use a different email" goes back. A wrong code shows the error under the input. Google sign-in skips this step.
+- `pollar-add-usdc`: shows the Pollar wallet balance. "Get 10 test USDC" (devnet only) sends our test USDC to the Pollar wallet through `/api/faucet`. "Pay with a local payment method" stays disabled with the "Coming soon" text: Pollar's docs say its ramps don't settle to Solana yet. Enable it only when Pollar offers a route that delivers USDC to Solana.
+- `pollar-send`: amounts come from `rsvpShortfall`. USDC is exactly what is missing for the deposit. The SOL row shows only when the ShowUp wallet is short on SOL. These are two `sendPayment` calls, one per asset: USDC (with `mint`) first, then SOL (no `mint`, amount in lamports). If the second fails, retry only that one. "Network fees: Covered for you": the USDC transfer is sponsored (turn on sponsored transfers for our token), and the SOL transfer is paid from the Pollar wallet's starting SOL, which the app funds. Set the starting balance to at least 0.02 SOL. While sending, the button shows "Sending…" and is disabled. The send button uses the money colour (#FFD60A).
+- `pollar-done`: shows the new ShowUp wallet balance (re-read from chain). "Continue to RSVP" goes back to Confirm RSVP. "See it in the explorer" opens the ShowUp wallet's page in the explorer, which shows both transfers.
+- Close (X) on any step goes back to the not-enough sheet. The progress bar (Sign in, Add USDC, Send) stays on every step before `pollar-done`. "Payments by Pollar" stays at the bottom.
+- Errors (sign-in failed, send failed) use the same pattern as `wallet-error`: say what happened and offer one retry.
