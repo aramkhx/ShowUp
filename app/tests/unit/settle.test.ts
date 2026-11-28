@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planSettle, settleSteps, settleSummary, timeline, type SettleInput } from "@/lib/host/settle";
+import { getsBack, planSettle, settleSteps, settleSummary, timeline, type SettleInput } from "@/lib/host/settle";
 
 const NOW = 1_800_000_000;
 const regs = (attended: number, registered: number): SettleInput["regs"] => [
@@ -82,5 +82,17 @@ describe("timeline", () => {
   it("paid and marked follow what's left on chain", () => {
     expect(timeline({ status: "finalized", checkinClosed: true, regs: regs(0, 2), refundAll: false })).toEqual({ locked: true, paid: true, marked: false });
     expect(timeline({ status: "finalized", checkinClosed: true, regs: [], refundAll: false })).toEqual({ locked: true, paid: true, marked: true });
+  });
+});
+
+describe("getsBack", () => {
+  const split = { refundAll: false, bonus: 30_375_000n };
+  it("design numbers: 2.50 deposit of 152.50 attended gets 3.00 back (rounded)", () => {
+    expect(getsBack({ status: "attended", deposit: 2_500_000n }, split, 152_500_000n, true)).toBe(2_997_950n);
+  });
+  it("no-shows get nothing; refunds get the deposit; unknown while check-in is open", () => {
+    expect(getsBack({ status: "registered", deposit: 7_500_000n }, split, 152_500_000n, true)).toBe(0n);
+    expect(getsBack({ status: "registered", deposit: 7_500_000n }, { refundAll: true, bonus: 0n }, 0n, true)).toBe(7_500_000n);
+    expect(getsBack({ status: "attended", deposit: 2_500_000n }, split, 152_500_000n, false)).toBeNull();
   });
 });

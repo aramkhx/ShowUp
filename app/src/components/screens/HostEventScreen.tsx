@@ -5,24 +5,26 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/Bits";
+import { Avatar, EmptyState, ErrorNote, Skeleton } from "@/components/ui/Bits";
+import { BandChip } from "@/components/ui/Band";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { FloatingNav } from "@/components/ui/Nav";
-import { Banner } from "@/components/ui/Poster";
+import { Banner, PosterThumb } from "@/components/ui/Poster";
 import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
-import { dayOfMonth, fmtDayTime, fmtTime, nowSec } from "@/lib/format";
-import { planSettle, settleSteps, settleSummary, timeline, type SettleInput, type Step } from "@/lib/host/settle";
+import { dayOfMonth, fmtDay, fmtDayTime, fmtTime, nowSec } from "@/lib/format";
+import { loadPeople, nameOf, type Person } from "@/lib/host/people";
+import { getsBack, planSettle, settleSteps, settleSummary, timeline, type SettleInput, type Step } from "@/lib/host/settle";
 import { runSettle, type SettleProgress } from "@/lib/host/runSettle";
 import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { formatUsdc } from "@/lib/money";
-import { fetchRegistrationsForEvent, regStatusOf, statusOf } from "@/lib/solana/accounts";
+import { statusOf } from "@/lib/solana/accounts";
 import { explainError, type Explained } from "@/lib/solana/errors";
 import { vaultPda } from "@/lib/solana/pdas";
 import { TxError } from "@/lib/solana/tx";
 import { useConnectFlow } from "@/lib/wallet/ConnectFlowProvider";
 
-type Loaded = { event: EventView; regs: SettleInput["regs"]; vault: bigint };
+type Loaded = { event: EventView; regs: SettleInput["regs"]; people: Person[]; vault: bigint };
 type Run = { kind: "idle" } | { kind: "running"; progress: SettleProgress } | { kind: "error"; error: Explained } | { kind: "done" };
 
 export function HostEventSkeleton() {
@@ -50,11 +52,11 @@ function useNow(everyMs = 10_000) {
 async function load(pda: PublicKey, connection: ReturnType<typeof useConnection>["connection"]): Promise<Loaded | null> {
   const event = await loadEvent(pda);
   if (!event) return null;
-  const [regs, vault] = await Promise.all([
-    fetchRegistrationsForEvent(pda),
+  const [people, vault] = await Promise.all([
+    loadPeople(pda),
     connection.getTokenAccountBalance(vaultPda(pda)).then((b) => BigInt(b.value.amount)).catch(() => 0n),
   ]);
-  return { event, regs: regs.map((r) => ({ attendee: r.account.attendee.toBase58(), status: regStatusOf(r.account) })), vault };
+  return { event, people, regs: people.map((p) => ({ attendee: p.attendee, status: p.status })), vault };
 }
 
 export function HostEventScreen({ pda: pdaText }: { pda: string }) {
@@ -119,7 +121,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
   if (data === undefined) return <HostEventSkeleton />;
   if (data === null) return <NotFound />;
 
-  const { event, regs, vault } = data;
+  const { event, regs, people, vault } = data;
   const c = event.chain;
   const status = statusOf(c);
   const start = c.startTs.toNumber();
@@ -191,13 +193,13 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
   const pctIn = total ? Math.round((came / total) * 100) : 0;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32">
+    <div className="mx-auto min-h-dvh max-w-[430px] pb-32 web:max-w-[1200px] web:px-8 web:pb-16">
       <Banner
         color={posterOf(event)}
         day={dayOfMonth(start)}
         photoUrl={event.details?.banner_url}
         focusY={event.details?.banner_focus_y}
-        className="h-[156px] rounded-b-[28px]"
+        className="h-[156px] rounded-b-[28px] web:hidden"
         numeralSize={230}
         numeralTop={-40}
         stripeTop="30px"
@@ -220,6 +222,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
           <div className="mt-1.5 text-[14px] font-medium opacity-90">{subtitle}</div>
         </div>
       </Banner>
+      <WebHeader event={event} pda={pdaText} subtitle={subtitle} showDoor={isHost && status === "open" && !checkinClosed} />
 
       {!wallet.publicKey ? (
         <div className="mx-4 mt-5">
@@ -231,7 +234,14 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
         </div>
       ) : (
         <>
-          <div className="px-5 pt-[18px]">
+          <StatTiles
+            came={came}
+            total={total}
+            summary={summary}
+            feeBps={c.feeBps}
+            settled={checkinClosed || status !== "open"}
+          />
+          <div className="px-5 pt-[18px] web:hidden">
             <h1 className="m-0 text-[36px] font-extrabold leading-none tracking-[-0.6px]" style={{ fontStretch: "125%" }}>
               {status === "cancelled" ? `${total} to refund` : checkinClosed || status === "finalized" ? `${came} of ${total} came` : `${came} of ${total} in`}
             </h1>
@@ -250,7 +260,13 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
             ) : null}
           </div>
 
-          <section aria-labelledby="settle-title" className="mx-4 mt-[18px] rounded-[28px] bg-ink p-5 text-white">
+          <div className="web:mt-6 web:grid web:grid-cols-[minmax(0,1fr)_380px] web:items-start web:gap-6">
+          <Attendees
+            people={people}
+            getsBack={(p) => getsBack(p, summary, BigInt(c.attendedDeposits.toString()), checkinClosed || status !== "open")}
+            settled={checkinClosed || status !== "open"}
+          />
+          <section aria-labelledby="settle-title" className="mx-4 mt-[18px] rounded-[28px] bg-ink p-5 text-white web:sticky web:top-6 web:mx-0 web:mt-0 web:px-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2.5">
               <h2 id="settle-title" className="m-0 text-[21px] font-extrabold" style={{ fontStretch: "112%" }}>
                 Settle the event
@@ -309,6 +325,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
               </p>
             ) : null}
           </section>
+          </div>
         </>
       )}
       <FloatingNav />
@@ -398,5 +415,194 @@ function NotFound() {
       <EmptyState line="This event isn't on chain. It may have been settled and closed." action={<ButtonLink href="/host" size="md">Your events</ButtonLink>} />
       <FloatingNav />
     </div>
+  );
+}
+
+/** web-host.png header: poster thumb, title, when and where, Copy invite link, Door scanner. */
+function WebHeader({ event, pda, subtitle, showDoor }: { event: EventView; pda: string; subtitle: string; showDoor: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const start = event.chain.startTs.toNumber();
+  const place = event.details?.place;
+  return (
+    <div className="hidden flex-wrap items-center justify-between gap-4 pt-4 web:flex">
+      <div className="flex min-w-0 items-center gap-5">
+        <PosterThumb color={posterOf(event)} day={dayOfMonth(start)} photoUrl={event.details?.banner_url} size={84} />
+        <div className="min-w-0">
+          <h1 className="type-display m-0 truncate text-[44px] leading-[1.05] tracking-[-0.8px]">{titleOf(event)}</h1>
+          <p className="m-0 mt-1 text-[15px] text-quiet">
+            {fmtDay(start)}
+            {place ? `, ${place}` : ""}. {subtitle}.
+          </p>
+        </div>
+      </div>
+      <div className="flex gap-2.5">
+        <Button
+          size="md"
+          variant="light"
+          icon={<Icon name={copied ? "check" : "link"} size={18} />}
+          onClick={async () => {
+            await navigator.clipboard.writeText(`${window.location.origin}/e/${pda}`);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          }}
+        >
+          {copied ? "Link copied" : "Copy invite link"}
+        </Button>
+        {showDoor ? (
+          <ButtonLink href={`/host/${pda}/door`} size="md" icon={<Icon name="scan" size={18} />}>
+            Door scanner
+          </ButtonLink>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function StatTiles({
+  came,
+  total,
+  summary,
+  feeBps,
+  settled,
+}: {
+  came: number;
+  total: number;
+  summary: ReturnType<typeof settleSummary>;
+  feeBps: number;
+  settled: boolean;
+}) {
+  const left = summary.bonus + summary.fee;
+  const tiles = [
+    {
+      big: `${came} of ${total}`,
+      small: settled ? "came and checked in" : "checked in so far",
+      bar: total ? came / total : 0,
+    },
+    { big: formatUsdc(left), small: `USDC left by ${summary.noShows} no-show${summary.noShows === 1 ? "" : "s"}${settled ? "" : " (so far)"}` },
+    { big: formatUsdc(summary.bonus), small: `USDC shared by the ${came} who came`, accent: true },
+    { big: formatUsdc(summary.fee), small: `USDC ShowUp fee, ${feeBps / 100}% of no-shows` },
+  ];
+  return (
+    <ul className="m-0 mt-7 hidden list-none grid-cols-4 gap-4 p-0 web:grid">
+      {tiles.map((t) => (
+        <li key={t.small} className="rounded-[24px] bg-white px-[22px] py-5">
+          <div className={`type-display money text-[32px] leading-none ${t.accent ? "text-signal" : ""}`}>{t.big}</div>
+          <div className="mt-2 text-[14.5px] leading-snug text-quiet">{t.small}</div>
+          {t.bar !== undefined ? (
+            <div aria-hidden="true" className="mt-3 flex h-2 gap-[3px] overflow-hidden rounded">
+              {t.bar > 0 ? <div className="bg-signal" style={{ width: `${Math.round(t.bar * 100)}%` }} /> : null}
+              {t.bar < 1 ? <div className="flex-1 bg-outline" /> : null}
+            </div>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Filter = "all" | "came" | "noshow";
+
+/** web-host.png attendees table with All / Came / No-shows and a search box. */
+function Attendees({ people, getsBack, settled }: { people: Person[]; getsBack: (p: Person) => bigint | null; settled: boolean }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [q, setQ] = useState("");
+  const cameCount = people.filter((p) => p.status === "attended").length;
+  const query = q.trim().toLowerCase();
+  const rows = people.filter(
+    (p) =>
+      (filter === "all" || (filter === "came" ? p.status === "attended" : p.status === "registered")) &&
+      (!query || (p.name ?? "").toLowerCase().includes(query) || p.attendee.toLowerCase().startsWith(query)),
+  );
+  const tabs: [Filter, string][] = [
+    ["all", `All ${people.length}`],
+    ["came", `Came ${cameCount}`],
+    ["noshow", `${settled ? "No-shows" : "Not in yet"} ${people.length - cameCount}`],
+  ];
+  return (
+    <section aria-labelledby="attendees-title" className="hidden rounded-[28px] bg-white pb-5 pt-6 web:block">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6">
+        <h2 id="attendees-title" className="m-0 text-[21px] font-extrabold" style={{ fontStretch: "112%" }}>
+          Attendees
+        </h2>
+        <div role="group" aria-label="Filter attendees" className="flex gap-2">
+          {tabs.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+              className={`h-9 rounded-[18px] px-3.5 text-[14px] ${filter === id ? "bg-ink font-[650] text-white" : "bg-ground font-semibold text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <label className="mx-6 mt-4 block">
+        <span className="sr-only">Search by name or wallet</span>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search by name or wallet"
+          className="h-[46px] w-full rounded-[14px] px-4 text-[15px] shadow-[inset_0_0_0_1.5px_var(--color-line)] outline-none placeholder:text-quiet focus:shadow-[inset_0_0_0_2px_var(--color-ink)]"
+        />
+      </label>
+      {people.length === 0 ? (
+        <p className="m-0 px-6 pt-6 text-[15px] text-quiet">Nobody has RSVP&apos;d yet. Share the invite link.</p>
+      ) : (
+        <table className="mt-3 w-full border-collapse text-[15px]">
+          <thead>
+            <tr className="text-left text-[13.5px] text-quiet">
+              <th className="py-2 pl-6 font-medium">Person</th>
+              <th className="py-2 font-medium">Band</th>
+              <th className="py-2 pr-6 text-right font-medium">Deposit</th>
+              <th className="py-2 font-medium">Check-in</th>
+              <th className="py-2 pr-6 text-right font-medium">Gets back</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => {
+              const back = getsBack(p);
+              return (
+                <tr key={p.attendee} className="border-t border-line">
+                  <td className="py-3 pl-6">
+                    <span className="flex items-center gap-3">
+                      <Avatar name={p.name ?? p.attendee.slice(0, 2)} seed={p.attendee} size={36} />
+                      <span className="truncate font-[650]">{nameOf(p)}</span>
+                    </span>
+                  </td>
+                  <td className="py-3">
+                    <BandChip tier={p.tier} size="sm" dot={false} />
+                  </td>
+                  <td className="py-3 pr-6 text-right tabular-nums">{formatUsdc(p.deposit)}</td>
+                  <td className="py-3">
+                    {p.status === "attended" ? (
+                      <span className="flex items-center gap-2">
+                        <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+                        In at {fmtTime(p.checkedInAt)}
+                      </span>
+                    ) : settled ? (
+                      <span className="flex items-center gap-2 font-[650] text-danger">
+                        <span aria-hidden="true" className="size-2 rounded-full bg-danger" />
+                        No-show
+                      </span>
+                    ) : (
+                      <span className="text-quiet">Not in yet</span>
+                    )}
+                  </td>
+                  <td className={`py-3 pr-6 text-right tabular-nums ${back && back > 0n ? "font-[750]" : "text-quiet"}`}>{back === null ? "–" : formatUsdc(back)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {people.length ? (
+        <p className="m-0 mt-3 px-6 text-[14px] text-quiet">
+          Showing {rows.length} of {people.length}. Amounts in USDC.
+        </p>
+      ) : null}
+    </section>
   );
 }

@@ -73,3 +73,19 @@ export function timeline(input: { status: SettleInput["status"]; checkinClosed: 
   const markLeft = input.refundAll ? 0 : input.regs.filter((r) => r.status === "registered").length;
   return { locked, paid: settling && paidLeft === 0, marked: settling && markLeft === 0 };
 }
+
+/**
+ * web-host.png "Gets back" column: what one attendee receives, or null while it isn't
+ * known yet (check-in still open). Uses the same split as the settle card.
+ */
+export function getsBack(
+  person: { status: "registered" | "attended"; deposit: bigint },
+  s: { refundAll: boolean; bonus: bigint },
+  attendedDeposits: bigint,
+  locked: boolean,
+): bigint | null {
+  if (!locked) return null;
+  if (s.refundAll) return person.deposit;
+  if (person.status !== "attended") return 0n;
+  return attendedDeposits > 0n ? person.deposit + (s.bonus * person.deposit) / attendedDeposits : person.deposit;
+}
