@@ -1,7 +1,8 @@
 // DEV ONLY (devnet): a short event to try the door scanner and settle end to end.
 // Check-in is open right away and closes after --minutes (default 6). Creates --people
 // test attendees (default 4), funds them with test SOL and test USDC, gives them names,
-// and RSVPs them. Their ticket keys are written to --out so codes can be generated:
+// and RSVPs them; --checkin N checks the first N in (as the host). Their test wallets and
+// ticket keys are written to --out (keep it outside the repo) so codes can be generated:
 //   pnpm --filter @showup/app exec tsx scripts/short-event.mts --out /path/short.json
 //   pnpm --filter @showup/app exec tsx scripts/short-event.mts --code /path/short.json <index>
 import { readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +18,7 @@ const { values, positionals } = parseArgs({
     host: { type: "string", default: resolve(import.meta.dirname, "../../program/keys/demo-host.json") },
     minutes: { type: "string", default: "6" },
     people: { type: "string", default: "4" },
+    checkin: { type: "string", default: "0" },
     out: { type: "string" },
     code: { type: "string" },
   },
@@ -122,8 +124,18 @@ for (const [i, p] of people.entries()) {
   console.log(`  ${i}: ${p.name} ${p.kp.publicKey.toBase58()} RSVP'd`);
 }
 
+const { regPda } = await import("../src/lib/solana/pdas.ts");
+for (const p of people.slice(0, Number(values.checkin))) {
+  await new Promise((r) => setTimeout(r, Math.max(0, (start - 7200 - Date.now() / 1000) * 1000)));
+  await getProgram(walletFor(host))
+    .methods.checkIn()
+    .accountsPartial({ checker: host.publicKey, event, registration: regPda(event, p.kp.publicKey) })
+    .rpc();
+  console.log(`  checked in ${p.name}`);
+}
+
 writeFileSync(
   values.out,
-  JSON.stringify({ event: event.toBase58(), host: host.publicKey.toBase58(), people: people.map((p) => ({ name: p.name, wallet: p.kp.publicKey.toBase58(), ticketSecret: bs58.encode(p.ticket.secretKey) })) }, null, 2),
+  JSON.stringify({ event: event.toBase58(), host: host.publicKey.toBase58(), people: people.map((p) => ({ name: p.name, wallet: p.kp.publicKey.toBase58(), walletSecret: JSON.stringify(Array.from(p.kp.secretKey)), ticketSecret: bs58.encode(p.ticket.secretKey) })) }, null, 2),
 );
 console.log(`ticket keys -> ${values.out}`);
