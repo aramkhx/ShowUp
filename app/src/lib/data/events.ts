@@ -2,6 +2,7 @@
 // banner). The chain is the source of truth; an event without details still shows.
 import { PublicKey } from "@solana/web3.js";
 import type { PosterColor } from "@/components/ui/Poster";
+import { env } from "@/lib/env";
 import { nowSec } from "@/lib/format";
 import { fetchEvent, fetchEvents, statusOf, type EventAccount } from "@/lib/solana/accounts";
 import { hostPda } from "@/lib/solana/pdas";
@@ -88,7 +89,16 @@ export async function loadUpcoming(): Promise<EventView[]> {
 
 /** One event by PDA; null when it doesn't exist on chain (never created, or closed). */
 export async function loadEvent(pda: PublicKey): Promise<EventView | null> {
-  const chain = await fetchEvent(pda);
+  // An address that isn't a ShowUp Event (another program's account) is "not found",
+  // not an error. Only accounts owned by our program are decoded.
+  const info = await getReadonlyProgram().provider.connection.getAccountInfo(pda);
+  if (!info || !info.owner.equals(env.programId)) return null;
+  let chain: EventAccount | null;
+  try {
+    chain = await fetchEvent(pda);
+  } catch {
+    return null; // owned by us but not an Event (e.g. a Registration address)
+  }
   if (!chain) return null;
   const sb = getSupabase();
   const details = sb
