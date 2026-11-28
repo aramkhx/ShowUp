@@ -1,14 +1,13 @@
 "use client";
 // The connect screens (design: connect-wallet, wallet-waiting, wallet-error, no-wallet,
 // your-name), rendered from the connect-flow state. Mounted once for the whole app.
+import { saveDisplayName, saveNameError } from "@/lib/profile";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useState, type ReactNode } from "react";
 import { ErrorNote, WalletTile } from "@/components/ui/Bits";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
-import { sendSignedWrite } from "@/lib/auth/signedWrite";
-import { env } from "@/lib/env";
 import { useMe } from "@/lib/hooks/useMe";
 import { walletBrowseLink } from "@/lib/rsvp/rsvp";
 import { useConnectFlow } from "@/lib/wallet/ConnectFlowProvider";
@@ -300,20 +299,11 @@ function YourNameSheet({ open }: { open: boolean }) {
     setPending(true);
     setError(null);
     try {
-      const res = await sendSignedWrite("/api/profile", {
-        domain: env.appDomain,
-        kind: "profile",
-        target: publicKey.toBase58(),
-        wallet: publicKey.toBase58(),
-        payload: { display_name: trimmed },
-        signMessage,
-      });
-      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Couldn't save");
+      await saveDisplayName(publicKey, signMessage, trimmed);
       await refresh();
       flow.nameSaved();
     } catch (e) {
-      const msg = String((e as Error)?.message ?? e);
-      setError(/reject|cancel|denied/i.test(msg) ? "You closed the request in your wallet. Nothing was saved." : msg);
+      setError(saveNameError(e));
     } finally {
       setPending(false);
     }
