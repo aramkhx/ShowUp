@@ -1,5 +1,6 @@
 // web-explore.png hero art: three wristbands fanned off the right edge, with a ticket tag
-// tucked between them. Decorative only.
+// tucked between them. Decorative only. On load the bands snap on one after another and the
+// tag drops onto them and swings to rest: the app's one orchestrated entrance.
 import { QrCode } from "@/components/ui/QrCode";
 
 const PRINT = Array.from({ length: 14 }, () => "ShowUp").join("    ");
@@ -15,11 +16,13 @@ export function HeroBands({ ticketTitle, ticketDate }: { ticketTitle: string; ti
     <div aria-hidden="true" className="relative h-[300px] min-w-0 flex-[1_1_460px] web:h-[440px]">
       {/* Phones: the same art at 68%, so it fits under the headline. */}
       <div className="absolute inset-0 origin-top-left scale-[0.68] web:scale-100">
-      {BANDS.map((b) => (
+      {BANDS.map((b, i) => (
         <div
           key={b.label}
-          className="absolute left-0 flex items-center gap-[22px] whitespace-nowrap pl-10 text-ink shadow-[0_22px_40px_rgba(0,0,0,0.4)]"
+          className="absolute left-0 flex animate-band-snap items-center gap-[22px] whitespace-nowrap pl-10 text-ink shadow-[0_22px_40px_rgba(0,0,0,0.4)]"
           style={{
+            ["--band-rotate" as string]: `${b.rotate}deg`,
+            animationDelay: `${260 + i * 130}ms`,
             right: -320,
             top: b.top,
             height: b.height,
@@ -37,7 +40,10 @@ export function HeroBands({ ticketTitle, ticketDate }: { ticketTitle: string; ti
           <span className="type-band band-print text-[16px] font-bold" style={{ opacity: b.print }} data-print={PRINT} />
         </div>
       ))}
-      <div className="absolute left-[64%] top-[84px] z-[3] h-[204px] w-[150px] rotate-[8deg] rounded-[24px] bg-white pt-10 text-center text-ink shadow-[0_28px_50px_rgba(0,0,0,0.5)]">
+      <div
+        className="absolute left-[64%] top-[84px] z-[3] h-[204px] w-[150px] origin-[75px_20px] animate-tag-swing rounded-[24px] bg-white pt-10 text-center text-ink shadow-[0_28px_50px_rgba(0,0,0,0.5)]"
+        style={{ transform: "rotate(8deg)", ["--tag-rotate" as string]: "8deg", animationDelay: "720ms" }}
+      >
         <div className="absolute left-[60px] top-3.5 h-[11px] w-[30px] rounded-md bg-night" />
         <div className="mx-auto w-[90px]">
           <QrCode value="https://showup.example/ticket" size={90} label="" />
