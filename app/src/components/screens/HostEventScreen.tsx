@@ -1,11 +1,13 @@
 "use client";
 // host-dashboard.png: "<a> of <r> came", the settle card (vault split, 4-step timeline,
 // "Settle everyone"), and the door scanner entry. Counts stay live over a websocket.
+import { Rolling } from "@/components/motion/Rolling";
+import { BACK, FORWARD, PillBg } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { Avatar, EmptyState, ErrorNote, Skeleton } from "@/components/ui/Bits";
 import { BandChip } from "@/components/ui/Band";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -212,11 +214,11 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
         stripeHeight={26}
       >
         <div className="absolute inset-x-3 top-2.5 flex justify-between">
-          <Link href="/host" aria-label="Back to your events" className="flex size-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
+          <Link transitionTypes={BACK} href="/host" aria-label="Back to your events" className="flex size-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
             <Icon name="back" size={22} />
           </Link>
           {isHost && status === "open" && !checkinClosed ? (
-            <Link href={`/host/${pdaText}/door`} aria-label="Open door scanner" className="flex size-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
+            <Link transitionTypes={FORWARD} href={`/host/${pdaText}/door`} aria-label="Open door scanner" className="flex size-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
               <Icon name="scan" size={22} />
             </Link>
           ) : null}
@@ -249,7 +251,13 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
           />
           <div className="px-5 pt-[18px] web:hidden">
             <h1 className="m-0 text-[36px] font-extrabold leading-none tracking-[-0.6px]" style={{ fontStretch: "125%" }}>
-              {status === "cancelled" ? `${total} to refund` : checkinClosed || status === "finalized" ? `${came} of ${total} came` : `${came} of ${total} in`}
+              {status === "cancelled" ? (
+                `${total} to refund`
+              ) : (
+                <>
+                  <Rolling value={came} /> of {total} {checkinClosed || status === "finalized" ? "came" : "in"}
+                </>
+              )}
             </h1>
             <div role="img" aria-label={`${came} checked in, ${total - came} not in`} className="mt-3.5 flex h-3.5 gap-[3px] overflow-hidden rounded-[7px]">
               {came > 0 ? <div className="bg-signal" style={{ width: `${pctIn}%` }} /> : null}
@@ -383,7 +391,13 @@ function TimelineStep({ n, done, active, line, children }: { n: number; done: bo
         className={`relative z-[1] flex size-[26px] flex-none items-center justify-center rounded-full text-[12px] font-extrabold ${done ? "bg-signal" : "bg-ink"} ${active ? "animate-pulse" : ""}`}
         style={done ? undefined : { boxShadow: `inset 0 0 0 2px ${active ? "#FFD60A" : "rgba(255,255,255,0.85)"}` }}
       >
-        {done ? <Icon name="check" size={13} /> : n}
+        {done ? (
+          <span key="done" className="flex animate-pop">
+            <Icon name="check" size={13} />
+          </span>
+        ) : (
+          n
+        )}
       </span>
       <span>
         {children}
@@ -536,10 +550,11 @@ function Attendees({ people, getsBack, settled }: { people: Person[]; getsBack: 
               key={id}
               type="button"
               aria-pressed={filter === id}
-              onClick={() => setFilter(id)}
-              className={`h-9 rounded-[18px] px-3.5 text-[14px] ${filter === id ? "bg-ink font-[650] text-white" : "bg-ground font-semibold text-ink"}`}
+              onClick={() => startTransition(() => setFilter(id))}
+              className={`relative h-9 rounded-[18px] px-3.5 text-[14px] ${filter === id ? "font-[650] text-white" : "bg-ground font-semibold text-ink"}`}
             >
-              {label}
+              {filter === id ? <PillBg name="attendee-filter" className="rounded-[18px] bg-ink" /> : null}
+              <span className="relative">{label}</span>
             </button>
           ))}
         </div>

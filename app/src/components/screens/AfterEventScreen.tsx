@@ -2,6 +2,7 @@
 // after-event.png: what happened to your deposit. Reads the indexed result (it survives
 // close_event); while your Registration is still on chain and you're owed money, offers
 // "Get your payout" (claim is permissionless, so you never depend on the host settling).
+import { BACK, TAB } from "@/components/motion/PageTransition";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
@@ -200,7 +201,7 @@ export function AfterEventScreen({ pda: pdaText }: { pda: string }) {
 
   const header = (title: string, endedAt: number | null) => (
     <div className="flex items-center gap-1 px-2 pt-3">
-      <Link href="/tickets" aria-label="Back to your tickets" className="flex size-11 items-center justify-center text-ink">
+      <Link transitionTypes={BACK} href="/tickets" aria-label="Back to your tickets" className="flex size-11 items-center justify-center text-ink">
         <Icon name="back" size={22} />
       </Link>
       <div className="min-w-0">
@@ -419,7 +420,7 @@ function ResultView({
         <ButtonLink href="/" block>
           Find your next event
         </ButtonLink>
-        <Link href="/profile" className="mt-4 block text-center text-[16px] font-[650] text-signal no-underline">
+        <Link transitionTypes={TAB} href="/profile" className="mt-4 block text-center text-[16px] font-[650] text-signal no-underline">
           See your wristband
         </Link>
       </div>

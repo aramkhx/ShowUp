@@ -1,8 +1,9 @@
 "use client";
 // tickets.png: Upcoming/Past, "2 events coming up, 7.50 USDC locked", ticket cards, Recently.
+import { FORWARD, PillBg } from "@/components/motion/PageTransition";
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { EmptyState, ErrorNote, Skeleton } from "@/components/ui/Bits";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { FloatingNav } from "@/components/ui/Nav";
@@ -57,10 +58,11 @@ export function TicketsScreen() {
               type="button"
               role="tab"
               aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`h-11 rounded-[10px] px-3.5 text-[13.5px] ${tab === t ? "bg-ink font-bold text-white" : "font-semibold text-ink"}`}
+              onClick={() => startTransition(() => setTab(t))}
+              className={`relative h-11 rounded-[10px] px-3.5 text-[13.5px] ${tab === t ? "font-bold text-white" : "font-semibold text-ink"}`}
             >
-              {t === "upcoming" ? "Upcoming" : "Past"}
+              {tab === t ? <PillBg name="tickets-tab" className="rounded-[10px] bg-ink" /> : null}
+              <span className="relative">{t === "upcoming" ? "Upcoming" : "Past"}</span>
             </button>
           ))}
         </div>
@@ -153,7 +155,7 @@ function TicketCard({ t }: { t: TicketView }) {
           <span className="money whitespace-nowrap text-[13px] text-quiet">
             <b className="text-ink">{formatUsdc(BigInt(t.reg.deposit.toString()))}</b> USDC locked
           </span>
-          <Link
+          <Link transitionTypes={FORWARD}
             href={`/tickets/${t.pda.toBase58()}`}
             className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-[12px] bg-ink px-3.5 text-[13.5px] font-bold text-white no-underline"
           >
@@ -173,7 +175,7 @@ function Results({ rows }: { rows: ResultRow[] }) {
         const positive = delta > 0n;
         return (
           <li key={`${r.event_pda}-${i}`}>
-            <Link href={`/e/${r.event_pda}/result`} className={`flex items-center justify-between gap-3 py-3 text-ink no-underline ${i < rows.length - 1 ? "border-b border-[#DCDDE7]" : ""}`}>
+            <Link transitionTypes={FORWARD} href={`/e/${r.event_pda}/result`} className={`flex items-center justify-between gap-3 py-3 text-ink no-underline ${i < rows.length - 1 ? "border-b border-[#DCDDE7]" : ""}`}>
               <div className="min-w-0">
                 <div className="truncate text-[16px] font-bold">{r.title}</div>
                 <div className="mt-0.5 text-[14px] text-quiet">
@@ -210,7 +212,7 @@ function Past({ mine }: { mine: MyTickets }) {
               const cancelled = statusOf(t.chain) === "cancelled";
               return (
                 <li key={t.pda.toBase58()}>
-                  <Link href={`/e/${t.pda.toBase58()}/result`} className="flex items-center justify-between gap-3 border-b border-[#DCDDE7] py-3 text-ink no-underline">
+                  <Link transitionTypes={FORWARD} href={`/e/${t.pda.toBase58()}/result`} className="flex items-center justify-between gap-3 border-b border-[#DCDDE7] py-3 text-ink no-underline">
                     <div className="min-w-0">
                       <div className="truncate text-[16px] font-bold">{t.details?.title ?? "Untitled event"}</div>
                       <div className="mt-0.5 text-[14px] text-quiet">

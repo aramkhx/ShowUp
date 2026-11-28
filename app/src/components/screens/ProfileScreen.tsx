@@ -1,6 +1,7 @@
 "use client";
 // profile.png: your band, record, USDC earned, what each band locks, attendance history,
 // and settings (display name, disconnect).
+import { FORWARD } from "@/components/motion/PageTransition";
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -179,7 +180,7 @@ export function ProfileScreen() {
             <ul className="m-0 list-none border-t border-line px-5 py-0">
               {rows.map((r, i) => (
                 <li key={r.event_pda} className={i < rows.length - 1 ? "border-b border-line" : ""}>
-                  <Link href={`/e/${r.event_pda}/result`} className="flex items-center justify-between gap-3 py-3 text-ink no-underline">
+                  <Link transitionTypes={FORWARD} href={`/e/${r.event_pda}/result`} className="flex items-center justify-between gap-3 py-3 text-ink no-underline">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-[650]">{r.title}</span>
                       <span className="block text-[13px] text-quiet">

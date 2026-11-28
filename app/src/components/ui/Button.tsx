@@ -91,9 +91,12 @@ export function ButtonLink({
   icon,
   children,
   external,
+  transitionTypes,
   ...props
-}: Common & { href: string; external?: boolean }) {
+}: Common & { href: string; external?: boolean; transitionTypes?: string[] }) {
   const cls = classes({ ...props, children });
+  // Main tabs crossfade; anything else is a step deeper (see components/motion/PageTransition).
+  const types = transitionTypes ?? (["/", "/tickets", "/host", "/profile"].includes(href) ? ["nav-tab"] : ["nav-forward"]);
   if (external) {
     return (
       <a href={href} className={cls} target="_blank" rel="noreferrer">
@@ -103,7 +106,7 @@ export function ButtonLink({
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} transitionTypes={types}>
       {icon}
       {children}
     </Link>

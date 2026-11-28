@@ -1,5 +1,6 @@
 "use client";
 // Floating dark pill nav (phone, below 760px) and the top nav (browser, 760px and up).
+import { PillBg, TAB } from "@/components/motion/PageTransition";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -30,17 +31,20 @@ export function FloatingNav() {
       {TABS.map((t) => {
         const active = t.match(path);
         return active ? (
-          <Link
+          <Link transitionTypes={TAB}
             key={t.href}
             href={t.href}
             aria-current="page"
-            className="flex h-12 items-center gap-2 rounded-[24px] bg-white pl-3.5 pr-[18px] text-[14px] font-bold text-ink no-underline"
+            className="relative flex h-12 items-center gap-2 rounded-[24px] pl-3.5 pr-[18px] text-[14px] font-bold text-ink no-underline"
           >
-            <Icon name={t.icon} />
-            {t.label}
+            <PillBg name="nav-pill" className="rounded-[24px] bg-white" />
+            <span className="relative flex items-center gap-2">
+              <Icon name={t.icon} />
+              {t.label}
+            </span>
           </Link>
         ) : (
-          <Link
+          <Link transitionTypes={TAB}
             key={t.href}
             href={t.href}
             aria-label={t.label}
@@ -60,14 +64,14 @@ export function TopNav({ right, onDark = false }: { right?: ReactNode; onDark?: 
   const links = TABS.slice(0, 3).map((t) => (t.label === "Tickets" ? { ...t, label: "My tickets" } : t));
   return (
     <header className="mx-auto flex h-20 max-w-[1200px] items-center justify-between px-8">
-      <Link href="/" aria-label="ShowUp home" className="no-underline">
+      <Link transitionTypes={TAB} href="/" aria-label="ShowUp home" className="no-underline">
         <Logo size={28} onDark={onDark} />
       </Link>
       <nav aria-label="Main" className="hidden items-center gap-1 min-[760px]:flex">
         {links.map((t) => {
           const active = t.match(path);
           return (
-            <Link
+            <Link transitionTypes={TAB}
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
@@ -104,7 +108,7 @@ export function WebNav({ onDark = false }: { onDark?: boolean }) {
         onDark={onDark}
         right={
           me ? (
-            <Link href="/profile" className="flex items-center gap-2.5 no-underline">
+            <Link transitionTypes={TAB} href="/profile" className="flex items-center gap-2.5 no-underline">
               <span className="sr-only">Your profile, band</span>
               <BandChip tier={me.tier} size="sm" />
               <Avatar name={me.name ?? me.wallet} seed={me.wallet} size={40} />

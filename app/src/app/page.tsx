@@ -1,5 +1,10 @@
+import { PageTransition } from "@/components/motion/PageTransition";
 import { Home } from "@/components/screens/Home";
 
 export default function Page() {
-  return <Home />;
+  return (
+    <PageTransition>
+      <Home />
+    </PageTransition>
+  );
 }

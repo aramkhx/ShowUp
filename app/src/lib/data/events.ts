@@ -33,6 +33,17 @@ export type EventView = {
 
 const DETAIL_COLS = "event_pda,host,title,description,place,place_detail,doors_at,ends_at,banner_url,banner_focus_y,poster_color";
 
+// Events already loaded in this tab, so opening one renders its banner straight away (and
+// the Explore poster can grow into it). The page still re-reads the chain right after.
+const seen = new Map<string, EventView>();
+function remember(e: EventView): EventView {
+  seen.set(e.pda.toBase58(), e);
+  return e;
+}
+export function cachedEvent(pda: string): EventView | undefined {
+  return seen.get(pda);
+}
+
 export function titleOf(e: EventView): string {
   return e.details?.title ?? "Untitled event";
 }
@@ -79,11 +90,13 @@ export async function loadUpcoming(): Promise<EventView[]> {
 
   const { verified, names } = await hostInfo(live.map((x) => x.chain.host));
   return live
-    .map((x) => ({
-      ...x,
-      hostVerified: verified.get(x.chain.host.toBase58()) ?? false,
-      hostName: names.get(x.chain.host.toBase58()) ?? null,
-    }))
+    .map((x) =>
+      remember({
+        ...x,
+        hostVerified: verified.get(x.chain.host.toBase58()) ?? false,
+        hostName: names.get(x.chain.host.toBase58()) ?? null,
+      }),
+    )
     .sort((a, b) => a.chain.startTs.toNumber() - b.chain.startTs.toNumber());
 }
 
@@ -105,11 +118,11 @@ export async function loadEvent(pda: PublicKey): Promise<EventView | null> {
     ? (((await sb.from("events").select(DETAIL_COLS).eq("event_pda", pda.toBase58()).maybeSingle()).data as EventDetailsRow | null) ?? null)
     : null;
   const { verified, names } = await hostInfo([chain.host]);
-  return {
+  return remember({
     pda,
     chain,
     details,
     hostVerified: verified.get(chain.host.toBase58()) ?? false,
     hostName: names.get(chain.host.toBase58()) ?? null,
-  };
+  });
 }

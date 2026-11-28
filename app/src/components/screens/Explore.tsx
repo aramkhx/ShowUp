@@ -1,8 +1,9 @@
 "use client";
 // explore.png: tier chip, filters, featured poster, list with photo/poster thumbnails, nav.
+import { FORWARD, PillBg, PosterMorph, TAB } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { BandChip } from "@/components/ui/Band";
 import { Avatar, EmptyState, ErrorNote, GoingDots, Skeleton } from "@/components/ui/Bits";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -89,7 +90,7 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
       <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
         <Logo size={28} />
         {me ? (
-          <Link href="/profile" className="flex items-center gap-2 no-underline">
+          <Link transitionTypes={TAB} href="/profile" className="flex items-center gap-2 no-underline">
               <span className="sr-only">Your profile, band</span>
             <BandChip tier={me.tier} />
             <Avatar name={me.name ?? me.wallet} seed={me.wallet} />
@@ -123,10 +124,11 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
             key={id}
             type="button"
             aria-pressed={filter === id}
-            onClick={() => setFilter(id)}
-            className={`h-11 shrink-0 rounded-[22px] px-4 text-[14px] web:h-10 web:rounded-[20px] web:px-[18px] web:text-[15px] ${filter === id ? "bg-ink font-[650] text-white" : "bg-white font-semibold text-ink"}`}
+            onClick={() => startTransition(() => setFilter(id))}
+            className={`relative h-11 shrink-0 rounded-[22px] px-4 text-[14px] web:h-10 web:rounded-[20px] web:px-[18px] web:text-[15px] ${filter === id ? "font-[650] text-white" : "bg-white font-semibold text-ink"}`}
           >
-            {label}
+            {filter === id ? <PillBg name="explore-filter" className="rounded-[22px] bg-ink web:rounded-[20px]" /> : null}
+            <span className="relative">{label}</span>
           </button>
         ))}
       </div>
@@ -169,8 +171,8 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
       ) : (
         <>
           <ul className="m-0 mt-7 hidden list-none grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5 p-0 web:grid">
-            {shown.map((e) => (
-              <li key={e.pda.toBase58()} className="flex">
+            {shown.map((e, i) => (
+              <li key={e.pda.toBase58()} className="flex animate-rise" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
                 <GridCard e={e} price={priceFor(e)} signedIn={Boolean(me)} />
               </li>
             ))}
@@ -182,7 +184,7 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
               <h2 className="mx-5 mb-1 mt-5 text-[16px] font-bold">{thisWeek ? "Also this week" : "Also coming up"}</h2>
               <ul className="m-0 list-none px-5 py-0">
                 {rest.map((e, i) => (
-                  <li key={e.pda.toBase58()}>
+                  <li key={e.pda.toBase58()} className="animate-rise" style={{ animationDelay: `${80 + Math.min(i, 7) * 45}ms` }}>
                     <Row e={e} price={priceFor(e)} signedIn={Boolean(me)} last={i === rest.length - 1} />
                   </li>
                 ))}
@@ -207,7 +209,8 @@ function Featured({ e, price, signedIn }: { e: EventView; price: bigint; signedI
   const photo = e.details?.banner_url ?? null;
   const ring = photo ? "#0F0E2A" : POSTER[color].bg;
   return (
-    <Link href={`/e/${e.pda.toBase58()}`} className="mx-4 mt-4 block no-underline">
+    <Link prefetch transitionTypes={FORWARD} href={`/e/${e.pda.toBase58()}`} className="mx-4 mt-4 block animate-rise no-underline transition-transform duration-200 active:scale-[0.985]">
+      <PosterMorph pda={e.pda.toBase58()}>
       <Banner
         color={color}
         day={dayOfMonth(start)}
@@ -234,6 +237,7 @@ function Featured({ e, price, signedIn }: { e: EventView; price: bigint; signedI
           <span className="text-[14px] font-[650]">{e.chain.registeredCount} going</span>
         </div>
       </Banner>
+      </PosterMorph>
     </Link>
   );
 }
@@ -242,10 +246,14 @@ function Row({ e, price, signedIn, last }: { e: EventView; price: bigint; signed
   const start = e.chain.startTs.toNumber();
   return (
     <Link
+      prefetch
+      transitionTypes={FORWARD}
       href={`/e/${e.pda.toBase58()}`}
       className={`flex items-center gap-3.5 py-2 text-ink no-underline ${last ? "" : "border-b border-[#DCDDE7]"}`}
     >
-      <PosterThumb color={posterOf(e)} day={dayOfMonth(start)} photoUrl={e.details?.banner_url} />
+      <PosterMorph pda={e.pda.toBase58()}>
+        <PosterThumb color={posterOf(e)} day={dayOfMonth(start)} photoUrl={e.details?.banner_url} />
+      </PosterMorph>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[16px] font-[650]">{titleOf(e)}</div>
         <div className="mt-0.5 truncate text-[14px] text-quiet">
@@ -276,19 +284,18 @@ function WebHero({ featured, onPhone, onConnect }: { featured: EventView | null;
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-2 px-5 pb-6 pt-6 web:gap-10 web:px-8 web:pb-[88px] web:pt-12">
         <div className="relative z-[2] min-w-0 flex-[1_1_460px]">
           <h2 className="type-band m-0 text-[clamp(56px,7.2vw,88px)] leading-[0.9] tracking-[0.5px]">
-            Say you&apos;ll come.
-            <br />
-            Then come.
+            <span className="block animate-rise">Say you&apos;ll come.</span>
+            <span className="block animate-rise [animation-delay:90ms]">Then come.</span>
           </h2>
-          <p className="m-0 mt-5 max-w-[470px] text-[17px] leading-[1.5] text-[#DAD9F2] web:mt-6 web:text-[19px]">
+          <p className="m-0 mt-5 max-w-[470px] animate-rise text-[17px] leading-[1.5] text-[#DAD9F2] [animation-delay:170ms] web:mt-6 web:text-[19px]">
             Free events lose a third of the people who RSVP. On ShowUp, you lock a small USDC deposit when you say yes. Show up and you get it all back, plus a
             share from the people who didn&apos;t.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3 web:mt-8">
+          <div className="mt-7 flex animate-rise flex-wrap gap-3 [animation-delay:240ms] web:mt-8">
             <a href="#events" className="flex h-[58px] flex-1 items-center justify-center whitespace-nowrap rounded-[19px] bg-white px-4 text-[17px] font-[750] text-ink no-underline web:flex-none web:px-7">
               Find an event
             </a>
-            <Link
+            <Link transitionTypes={FORWARD}
               href="/host/new"
               className="flex h-[58px] flex-1 items-center justify-center whitespace-nowrap rounded-[19px] px-4 text-[17px] font-[650] text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35)] web:flex-none web:px-[26px]"
             >
@@ -310,18 +317,20 @@ function GridCard({ e, price, signedIn }: { e: EventView; price: bigint; signedI
   const start = e.chain.startTs.toNumber();
   const photo = e.details?.banner_url ?? null;
   return (
-    <Link href={`/e/${e.pda.toBase58()}`} className="flex w-full flex-col rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5 text-ink no-underline">
-      <Banner
-        color={posterOf(e)}
-        day={dayOfMonth(start)}
-        photoUrl={photo}
-        focusY={e.details?.banner_focus_y}
-        numeralSize={220}
-        numeralTop={-36}
-        stripeTop="40px"
-        stripeHeight={22}
-        className="h-[170px] rounded-[18px]"
-      />
+    <Link prefetch transitionTypes={FORWARD} href={`/e/${e.pda.toBase58()}`} className="flex w-full flex-col rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5 text-ink no-underline transition-transform duration-200 active:scale-[0.985]">
+      <PosterMorph pda={e.pda.toBase58()}>
+        <Banner
+          color={posterOf(e)}
+          day={dayOfMonth(start)}
+          photoUrl={photo}
+          focusY={e.details?.banner_focus_y}
+          numeralSize={220}
+          numeralTop={-36}
+          stripeTop="40px"
+          stripeHeight={22}
+          className="h-[170px] rounded-[18px]"
+        />
+      </PosterMorph>
       <div className="flex flex-1 flex-col gap-1 px-2 pt-3.5">
         <div className="text-[14px] font-semibold text-signal">{fmtDayTime(start)}</div>
         <div className="text-[21px] font-extrabold leading-[1.15]" style={{ fontStretch: "112%" }}>

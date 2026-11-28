@@ -1,6 +1,8 @@
 "use client";
 // event.png / event-photo.png: banner (poster or photo), date and place, deposit card with
 // tier and three outcomes, RSVP button. Opens Confirm RSVP or Not enough USDC.
+import { Rolling } from "@/components/motion/Rolling";
+import { BACK, PosterMorph } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
@@ -13,7 +15,7 @@ import { EmptyState, ErrorNote, GoingDots, Skeleton } from "@/components/ui/Bits
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Banner, POSTER } from "@/components/ui/Poster";
-import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
+import { cachedEvent, loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
 import { dayOfMonth, fmtDay, fmtDayShort, fmtDayTime, fmtRange, fmtTime, nowSec } from "@/lib/format";
 import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { useMe } from "@/lib/hooks/useMe";
@@ -53,7 +55,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
     }
   }, [pdaText]);
 
-  const [event, setEvent] = useState<EventView | null | undefined>(undefined);
+  const [event, setEvent] = useState<EventView | null | undefined>(() => cachedEvent(pdaText));
   // Phones: the banner is the top edge.
   useEdgeColors({ phone: event ? (event.details?.banner_url ? "#0F0E2A" : POSTER[posterOf(event)].bg) : "#EEF0F5", web: "#EEF0F5" });
   const live = useEventAccount(pda);
@@ -166,11 +168,12 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
 
   return (
     <div className="mx-auto min-h-dvh pb-44 web:max-w-[1200px] web:px-8 web:pb-20">
-      <Link href="/" className="hidden h-11 items-center gap-2 text-[15px] font-[650] text-ink no-underline web:mt-1 web:mb-3 web:inline-flex">
+      <Link transitionTypes={BACK} href="/" className="hidden h-11 items-center gap-2 text-[15px] font-[650] text-ink no-underline web:mt-1 web:mb-3 web:inline-flex">
         <Icon name="back" size={18} />
         All events
       </Link>
       <div className="wide:grid wide:grid-cols-[minmax(0,1fr)_420px] wide:items-start wide:gap-x-10">
+      <PosterMorph pda={pdaText}>
       <Banner
         color={color}
         day={dayOfMonth(start)}
@@ -186,7 +189,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
       >
         <div className="absolute bottom-10 left-9 hidden text-[15px] font-semibold web:block">{fmtDayTime(start)}</div>
         <div className="absolute inset-x-3 top-2.5 flex justify-between web:hidden">
-          <Link href="/" aria-label="Back to events" className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
+          <Link transitionTypes={BACK} href="/" aria-label="Back to events" className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
             <Icon name="back" />
           </Link>
           <ShareButton title={title} />
@@ -203,10 +206,11 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
           <h1 className="type-display m-0 mt-2 max-w-[86%] text-[50px] leading-[0.94] tracking-[-1.2px]">{title}</h1>
           <div className="mt-3.5 flex items-center gap-2.5 text-[14px] font-semibold">
             <GoingDots ring={photo ? "#0F0E2A" : POSTER[color].bg} />
-            {c.registeredCount} going, {formatUsdc(BigInt(c.totalDeposits.toString()))} USDC locked
+            <Rolling value={c.registeredCount} /> going, <Rolling value={formatUsdc(BigInt(c.totalDeposits.toString()))} /> USDC locked
           </div>
         </div>
       </Banner>
+      </PosterMorph>
 
       <div className="hidden pt-7 wide:col-start-1 web:block">
         <div className="flex items-center gap-1.5 text-[15px] font-[650]">
@@ -275,7 +279,9 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
           <div className="hidden web:block">
             <div className="mt-4 flex items-center justify-between gap-3 rounded-[16px] bg-ground px-4 py-3">
               <div>
-                <div className="type-display money text-[21px] leading-tight">{formatUsdc(BigInt(c.totalDeposits.toString()))} USDC</div>
+                <div className="type-display money text-[21px] leading-tight">
+                  <Rolling value={formatUsdc(BigInt(c.totalDeposits.toString()))} /> USDC
+                </div>
                 <div className="text-[13px] text-quiet">
                   locked by {c.registeredCount} {c.registeredCount === 1 ? "person" : "people"}
                 </div>
@@ -315,7 +321,9 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
           <div className="mt-3 flex items-center gap-3 text-[16px]">
             <GoingDots ring="#EEF0F5" size={32} />
             <span>
-              <b className="font-[750]">{c.registeredCount} going</b>
+              <b className="font-[750]">
+                <Rolling value={c.registeredCount} /> going
+              </b>
               {status === "open" && !started ? <span className="text-quiet">, {Math.max(spotsLeft, 0)} spots left</span> : null}
             </span>
           </div>

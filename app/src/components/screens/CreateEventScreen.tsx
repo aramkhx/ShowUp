@@ -1,6 +1,7 @@
 "use client";
 // create-event.png (+ banner-blue / banner-gold): Luma import, banner picker with live
 // preview, details, deposit with what each band locks, cancellation, Create event.
+import { BACK } from "@/components/motion/PageTransition";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import type { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
@@ -429,7 +430,7 @@ function Page({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto min-h-dvh pb-16 web:max-w-[1200px] web:px-8">
       <div className="flex h-14 items-center gap-1 px-2 web:h-auto web:px-0 web:pt-4">
-        <Link href="/host" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-ink web:hidden">
+        <Link transitionTypes={BACK} href="/host" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-ink web:hidden">
           <Icon name="close" />
         </Link>
         <h1 className="type-display m-0 text-[20px] web:text-[52px] web:leading-none web:tracking-[-1px]" style={{ fontStretch: "115%" }}>

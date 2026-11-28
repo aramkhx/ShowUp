@@ -1,5 +1,6 @@
 "use client";
 // ticket.png: rotating QR tag on a band, Directions, Add to calendar, Cancel RSVP.
+import { BACK } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
@@ -42,7 +43,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="relative mx-auto min-h-dvh web:max-w-[430px] overflow-hidden bg-night pb-10 text-white">
       <div className="relative z-10 flex h-14 items-center gap-1 px-2">
-        <Link href="/tickets" aria-label="Back to your tickets" className="flex h-11 w-11 items-center justify-center text-white">
+        <Link transitionTypes={BACK} href="/tickets" aria-label="Back to your tickets" className="flex h-11 w-11 items-center justify-center text-white">
           <Icon name="back" />
         </Link>
         <h1 className="m-0 text-[16px] font-[650]">Your ticket</h1>

@@ -1,5 +1,6 @@
 "use client";
 // /host: the events this wallet hosts (still on chain), and "New event".
+import { FORWARD } from "@/components/motion/PageTransition";
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -87,7 +88,7 @@ export function HostHomeScreen() {
             const status = STATUS_LINE[statusOf(r.chain)];
             return (
               <li key={r.pda}>
-                <Link href={`/host/${r.pda}`} className={`flex items-center gap-3.5 py-2.5 text-ink no-underline ${i < mine.length - 1 ? "border-b border-[#DCDDE7]" : ""}`}>
+                <Link transitionTypes={FORWARD} href={`/host/${r.pda}`} className={`flex items-center gap-3.5 py-2.5 text-ink no-underline ${i < mine.length - 1 ? "border-b border-[#DCDDE7]" : ""}`}>
                   <PosterThumb color={r.details?.poster_color ?? "blue"} day={dayOfMonth(start)} photoUrl={r.details?.banner_url} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[16px] font-[650]">{r.details?.title ?? "Untitled event"}</div>

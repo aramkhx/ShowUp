@@ -3,6 +3,8 @@
 // the code is checked here against the attendee's on-chain ticket key, and check_in is
 // signed by this phone's scanner key (no wallet pop-ups). "Find by name" is the fallback
 // for dead phones. The "<a> of <r> in" pill stays live over a websocket.
+import { Rolling } from "@/components/motion/Rolling";
+import { BACK } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, type Keypair } from "@solana/web3.js";
@@ -295,14 +297,14 @@ function Dark({ back, count, children }: { back: string; count: string; children
     <main className="relative mx-auto min-h-dvh web:max-w-[430px] overflow-hidden bg-night text-white">
       <div className="relative z-[2] flex h-14 items-center justify-between pl-2 pr-3">
         <div className="flex items-center gap-1">
-          <Link href={back} aria-label="Back to dashboard" className="flex size-11 items-center justify-center text-white">
+          <Link transitionTypes={BACK} href={back} aria-label="Back to dashboard" className="flex size-11 items-center justify-center text-white">
             <Icon name="back" size={22} />
           </Link>
           <div className="text-[16px] font-[650]">Door scanner</div>
         </div>
         {count ? (
           <div className="flex h-8 items-center rounded-2xl bg-white/12 px-3 text-[14px] font-bold" aria-live="polite">
-            {count}
+            <Rolling value={count} />
           </div>
         ) : null}
       </div>
@@ -386,6 +388,8 @@ function ResultPanel({ result, onFindByName, onNext }: { result: Result | null; 
       className="absolute inset-x-0 bottom-0 flex min-h-[200px] flex-col rounded-t-[30px] bg-white px-6 pb-6 pt-[26px] text-ink"
       style={{ minHeight: result ? 368 : 140 }}
     >
+      {/* Each result rises in under its stamp; keyed so every scan animates. */}
+      <div key={result ? `${result.kind}-${result.at}-${result.kind === "fail" ? result.reason : ""}` : "idle"} className={result ? "animate-rise" : ""}>
       {result?.kind === "in" ? (
         <div className="relative pr-[120px]">
           <div className="absolute right-[-2px] top-[-4px]">
@@ -411,6 +415,7 @@ function ResultPanel({ result, onFindByName, onNext }: { result: Result | null; 
           <p className="m-0 mt-2 text-[15px] leading-[1.45]">{result.error.action}</p>
         </div>
       ) : null}
+      </div>
       <div className="mt-auto grid grid-cols-2 gap-2.5 pt-5">
         <Button variant="soft" size="md" className="h-[54px]" onClick={onFindByName}>
           Find by name
@@ -489,7 +494,7 @@ function ByName({
           </h1>
         </div>
         <div className="flex h-8 items-center rounded-2xl bg-white px-3 text-[14px] font-bold" aria-live="polite">
-          {count}
+          <Rolling value={count} />
         </div>
       </div>
       <label className="mx-4 mt-2 flex h-14 items-center gap-3 rounded-[18px] bg-white px-4 shadow-[inset_0_0_0_2px_var(--color-ink)]">
