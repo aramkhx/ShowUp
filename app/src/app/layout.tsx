@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { SiteNav } from "@/components/ui/Nav";
 import { Providers } from "@/lib/wallet/Providers";
 import "./globals.css";
@@ -20,7 +21,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <Providers>
-          <SiteNav />
+          {/* The nav reads the URL, so it streams in; the placeholder keeps its height. */}
+          <Suspense fallback={<div aria-hidden="true" className="hidden h-20 web:block" />}>
+            <SiteNav />
+          </Suspense>
           {children}
         </Providers>
       </body>
