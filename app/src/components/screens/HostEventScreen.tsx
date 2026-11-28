@@ -202,7 +202,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
             </Link>
           ) : null}
         </div>
-        <div className="absolute bottom-5 left-5 right-5 text-white">
+        <div className="absolute bottom-5 left-5 right-5">
           <div className="truncate text-[30px] font-extrabold leading-none tracking-[-0.5px]" style={{ fontStretch: "125%" }}>
             {titleOf(event)}
           </div>
@@ -322,7 +322,7 @@ function SplitBar({ back, bonus, fee }: { back: bigint; bonus: bigint; fee: bigi
       aria-label={`${formatUsdc(back)} USDC back to attendees, ${formatUsdc(bonus)} USDC bonus, ${formatUsdc(fee)} USDC ShowUp fee`}
       className="mt-3.5 flex h-3.5 gap-[3px] overflow-hidden rounded-[7px]"
     >
-      <div className="bg-white" style={{ flex: n(back) || 1 }} />
+      {back > 0n || (bonus === 0n && fee === 0n) ? <div className="bg-white" style={{ flex: n(back) || 1 }} /> : null}
       {bonus > 0n ? <div className="bg-signal" style={{ flex: n(bonus) }} /> : null}
       {fee > 0n ? <div className="min-w-1.5 bg-money" style={{ flex: n(fee) }} /> : null}
     </div>
