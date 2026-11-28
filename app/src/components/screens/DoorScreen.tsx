@@ -14,57 +14,21 @@ import { Icon } from "@/components/ui/Icon";
 import { Stamp } from "@/components/ui/Stamp";
 import { fmtTime, nowSec } from "@/lib/format";
 import { useEventAccount } from "@/lib/hooks/useEventAccount";
-import { formatUsdc, tierFor, type Tier } from "@/lib/money";
+import { loadPeople, nameOf, type Person } from "@/lib/host/people";
+import { formatUsdc } from "@/lib/money";
 import { checkInWithScanner, setUpScanner } from "@/lib/scanner/checkIn";
 import { getOrCreateScannerKey, loadScannerKey, SCANNER_MIN_LAMPORTS } from "@/lib/scanner/key";
 import { failCopy, judge, precheck, type FailReason } from "@/lib/scanner/scan";
-import { fetchEvent, fetchRegistration, fetchRegistrationsForEvent, regStatusOf, statusOf, type EventAccount } from "@/lib/solana/accounts";
+import { fetchEvent, fetchRegistration, regStatusOf, statusOf, type EventAccount } from "@/lib/solana/accounts";
 import { explainError, type Explained } from "@/lib/solana/errors";
-import { profilePda } from "@/lib/solana/pdas";
-import { getReadonlyProgram } from "@/lib/solana/program";
 import { TxError } from "@/lib/solana/tx";
-import { getSupabase } from "@/lib/supabase/browser";
 import { devWalletEnabled } from "@/lib/wallet/devWallet";
 import { useConnectFlow } from "@/lib/wallet/ConnectFlowProvider";
 
-type Person = { attendee: string; status: "registered" | "attended"; checkedInAt: number; deposit: bigint; name: string | null; tier: Tier };
 type Result =
   | { kind: "in"; person: Person; at: number }
   | { kind: "fail"; reason: FailReason; at: number; when?: number }
   | { kind: "error"; error: Explained; at: number };
-
-const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
-const nameOf = (p: Pick<Person, "name" | "attendee">) => p.name ?? short(p.attendee);
-
-async function loadPeople(event: PublicKey): Promise<Person[]> {
-  const regs = await fetchRegistrationsForEvent(event);
-  const wallets = regs.map((r) => r.account.attendee);
-  const [profiles, names] = await Promise.all([
-    wallets.length ? getReadonlyProgram().account.userProfile.fetchMultiple(wallets.map((w) => profilePda(w))) : Promise.resolve([]),
-    (async () => {
-      const sb = getSupabase();
-      const map = new Map<string, string>();
-      if (!sb || !wallets.length) return map;
-      const { data } = await sb.from("profiles").select("wallet,display_name").in("wallet", wallets.map((w) => w.toBase58()));
-      for (const r of data ?? []) map.set(r.wallet as string, r.display_name as string);
-      return map;
-    })(),
-  ]);
-  return regs
-    .map((r, i) => {
-      const w = r.account.attendee.toBase58();
-      const p = profiles[i];
-      return {
-        attendee: w,
-        status: regStatusOf(r.account),
-        checkedInAt: r.account.checkedInAt.toNumber(),
-        deposit: BigInt(r.account.deposit.toString()),
-        name: names.get(w) ?? null,
-        tier: tierFor(p ? { attended: p.attended, noShows: p.noShows } : null),
-      };
-    })
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-}
 
 type Setup = { scanner: Keypair | null; lamports: number };
 
