@@ -4,6 +4,7 @@
 // when NEXT_PUBLIC_DEV_WALLET=1 and never in production builds. Devnet test funds only.
 import {
   BaseMessageSignerWalletAdapter,
+  WalletConnectionError,
   WalletNotConnectedError,
   WalletReadyState,
   type TransactionOrVersionedTransaction,
@@ -14,6 +15,16 @@ import nacl from "tweetnacl";
 
 export const DEV_WALLET_NAME = "ShowUp Dev Wallet" as WalletName<"ShowUp Dev Wallet">;
 const STORAGE_KEY = "showup:devWallet";
+/** Test switch: "reject" makes connect fail like a user saying no; "hidden" hides the wallet. */
+export const DEV_WALLET_MODE_KEY = "showup:devWallet:mode";
+
+function mode(): string | null {
+  try {
+    return localStorage.getItem(DEV_WALLET_MODE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export const devWalletEnabled = () =>
   process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_DEV_WALLET === "1";
@@ -38,7 +49,12 @@ export class DevWalletAdapter extends BaseMessageSignerWalletAdapter<"ShowUp Dev
   name = DEV_WALLET_NAME;
   url = "https://github.com";
   icon = ICON;
-  readyState = typeof window === "undefined" ? WalletReadyState.Unsupported : WalletReadyState.Loadable;
+  readyState =
+    typeof window === "undefined"
+      ? WalletReadyState.Unsupported
+      : mode() === "hidden"
+        ? WalletReadyState.NotDetected
+        : WalletReadyState.Loadable;
   supportedTransactionVersions: ReadonlySet<TransactionVersion> = new Set<TransactionVersion>(["legacy", 0]);
   private keypair: Keypair | null = null;
 
@@ -50,6 +66,11 @@ export class DevWalletAdapter extends BaseMessageSignerWalletAdapter<"ShowUp Dev
   }
 
   async connect(): Promise<void> {
+    if (mode() === "reject") {
+      const error = new WalletConnectionError("User rejected the request.");
+      this.emit("error", error);
+      throw error;
+    }
     this.keypair = loadOrCreate();
     this.emit("connect", this.keypair.publicKey);
   }

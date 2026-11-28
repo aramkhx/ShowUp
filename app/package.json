@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "check": "eslint && tsc --noEmit && vitest run",
-    "seed-demo": "tsx scripts/seed-demo.mts"
+    "seed-demo": "tsx scripts/seed-demo.mts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.2",
@@ -34,6 +35,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bn.js": "^5.2.0",
     "@types/node": "^20",
