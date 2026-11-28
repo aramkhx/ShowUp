@@ -23,6 +23,7 @@
     "@wallet-standard/features": "^1.1.1",
     "bn.js": "^5.2.5",
     "bs58": "^6.0.0",
+    "idb-keyval": "^6.3.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

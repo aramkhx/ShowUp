@@ -2,6 +2,7 @@
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { useEffect, type ReactNode } from "react";
 import { env } from "@/lib/env";
+import { MeProvider } from "@/lib/hooks/useMe";
 import { ConnectFlowProvider, LAST_WALLET_KEY } from "@/lib/wallet/ConnectFlowProvider";
 import { registerExtraWallets } from "@/lib/wallet/registerWallets";
 
@@ -17,7 +18,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <ConnectionProvider endpoint={env.rpcUrl} config={{ commitment: "confirmed" }}>
       <WalletProvider wallets={[]} autoConnect localStorageKey={LAST_WALLET_KEY}>
-        <ConnectFlowProvider>{children}</ConnectFlowProvider>
+        <MeProvider>
+          <ConnectFlowProvider>{children}</ConnectFlowProvider>
+        </MeProvider>
       </WalletProvider>
     </ConnectionProvider>
   );
