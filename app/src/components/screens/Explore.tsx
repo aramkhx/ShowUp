@@ -6,10 +6,11 @@ import { BandChip } from "@/components/ui/Band";
 import { Avatar, EmptyState, ErrorNote, GoingDots, Skeleton } from "@/components/ui/Bits";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
-import { FloatingNav } from "@/components/ui/Nav";
+import { FloatingNav, WebNav } from "@/components/ui/Nav";
+import { HeroBands } from "@/components/welcome/HeroBands";
 import { Banner, PosterThumb, POSTER } from "@/components/ui/Poster";
 import { loadUpcoming, posterOf, titleOf, type EventView } from "@/lib/data/events";
-import { dayOfMonth, fmtWeekday, fmtWeekdayTime, fmtTime, nowSec } from "@/lib/format";
+import { dayOfMonth, fmtDayShort, fmtDayTime, fmtWeekday, fmtWeekdayTime, fmtTime, nowSec } from "@/lib/format";
 import { useMe } from "@/lib/hooks/useMe";
 import { formatUsdc, tierDeposit, USDC } from "@/lib/money";
 import { explainError } from "@/lib/solana/errors";
@@ -69,8 +70,9 @@ export function Explore() {
   const hi = firstName(me?.name ?? null);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32">
-      <header className="flex h-16 items-center justify-between pl-5 pr-4">
+    <div className="mx-auto min-h-dvh max-w-[430px] pb-32 web:max-w-none web:pb-0">
+      <WebHero featured={events?.[0] ?? null} />
+      <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
         <Logo size={28} />
         {me ? (
           <Link href="/profile" aria-label={`Your profile, band ${me.tier}`} className="flex items-center gap-2 no-underline">
@@ -84,14 +86,16 @@ export function Explore() {
         )}
       </header>
 
-      <div className="px-5 pt-1.5">
-        {hi ? <div className="text-[15px] text-quiet">Hi {hi}</div> : null}
-        <h1 className="type-display m-0 mt-0.5 text-[28px] leading-[1.1]" style={{ fontStretch: "115%" }}>
+      <section id="events" className="web:mx-auto web:max-w-[1200px] web:px-8 web:pt-16">
+      <div className="web:flex web:flex-wrap web:items-end web:justify-between web:gap-4">
+      <div className="px-5 pt-1.5 web:px-0 web:pt-0">
+        {hi ? <div className="text-[15px] text-quiet web:text-[16px]">Hi {hi}</div> : null}
+        <h1 className="type-display m-0 mt-0.5 text-[28px] leading-[1.1] web:mt-1 web:text-[44px] web:leading-[1.05] web:tracking-[-0.8px]" style={{ fontStretch: "115%" }}>
           {thisWeek ? "This week on campus" : "Coming up"}
         </h1>
       </div>
 
-      <div role="group" aria-label="Filter events" className="mx-5 mt-3.5 flex gap-2 overflow-x-auto">
+      <div role="group" aria-label="Filter events" className="mx-5 mt-3.5 flex gap-2 overflow-x-auto web:mx-0 web:mt-0">
         {(
           [
             ["all", "All"],
@@ -104,11 +108,12 @@ export function Explore() {
             type="button"
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
-            className={`h-11 shrink-0 rounded-[22px] px-4 text-[14px] ${filter === id ? "bg-ink font-[650] text-white" : "bg-white font-semibold text-ink"}`}
+            className={`h-11 shrink-0 rounded-[22px] px-4 text-[14px] web:h-10 web:rounded-[20px] web:px-[18px] web:text-[15px] ${filter === id ? "bg-ink font-[650] text-white" : "bg-white font-semibold text-ink"}`}
           >
             {label}
           </button>
         ))}
+      </div>
       </div>
 
       {error ? (
@@ -147,6 +152,14 @@ export function Explore() {
         </div>
       ) : (
         <>
+          <ul className="m-0 mt-7 hidden list-none grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5 p-0 web:grid">
+            {shown.map((e) => (
+              <li key={e.pda.toBase58()} className="flex">
+                <GridCard e={e} price={priceFor(e)} signedIn={Boolean(me)} />
+              </li>
+            ))}
+          </ul>
+          <div className="web:hidden">
           <Featured e={featured} price={priceFor(featured)} signedIn={Boolean(me)} />
           {rest.length ? (
             <>
@@ -160,8 +173,11 @@ export function Explore() {
               </ul>
             </>
           ) : null}
+          </div>
         </>
       )}
+      </section>
+      <HowItWorks />
       <FloatingNav />
     </div>
   );
@@ -228,3 +244,113 @@ function Row({ e, price, signedIn, last }: { e: EventView; price: bigint; signed
   );
 }
 
+
+/** web-explore.png: dark hero with the top nav, headline, two calls to action and the bands. */
+function WebHero({ featured }: { featured: EventView | null }) {
+  return (
+    <header className="relative hidden overflow-hidden bg-night text-white web:block">
+      <WebNav onDark />
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-8 pb-[88px] pt-12">
+        <div className="relative z-[2] min-w-0 flex-[1_1_460px]">
+          <h2 className="type-band m-0 text-[clamp(56px,7.2vw,88px)] leading-[0.9] tracking-[0.5px]">
+            Say you&apos;ll come.
+            <br />
+            Then come.
+          </h2>
+          <p className="m-0 mt-6 max-w-[470px] text-[19px] leading-[1.5] text-[#DAD9F2]">
+            Free events lose a third of the people who RSVP. On ShowUp, you lock a small USDC deposit when you say yes. Show up and you get it all back, plus a
+            share from the people who didn&apos;t.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#events" className="flex h-[58px] items-center rounded-[19px] bg-white px-7 text-[17px] font-[750] text-ink no-underline">
+              Find an event
+            </a>
+            <Link
+              href="/host/new"
+              className="flex h-[58px] items-center rounded-[19px] px-[26px] text-[17px] font-[650] text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35)]"
+            >
+              Host an event
+            </Link>
+          </div>
+        </div>
+        <HeroBands
+          ticketTitle={featured ? titleOf(featured) : "Anchor Night"}
+          ticketDate={featured ? fmtDayShort(featured.chain.startTs.toNumber()) : "Thu 10 Dec"}
+        />
+      </div>
+    </header>
+  );
+}
+
+/** web-explore.png event card (4-up grid). */
+function GridCard({ e, price, signedIn }: { e: EventView; price: bigint; signedIn: boolean }) {
+  const start = e.chain.startTs.toNumber();
+  const photo = e.details?.banner_url ?? null;
+  return (
+    <Link href={`/e/${e.pda.toBase58()}`} className="flex w-full flex-col rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5 text-ink no-underline">
+      <Banner
+        color={posterOf(e)}
+        day={dayOfMonth(start)}
+        photoUrl={photo}
+        focusY={e.details?.banner_focus_y}
+        numeralSize={220}
+        numeralTop={-36}
+        stripeTop="40px"
+        stripeHeight={22}
+        className="h-[170px] rounded-[18px]"
+      />
+      <div className="flex flex-1 flex-col gap-1 px-2 pt-3.5">
+        <div className="text-[14px] font-semibold text-signal">{fmtDayTime(start)}</div>
+        <div className="text-[21px] font-extrabold leading-[1.15]" style={{ fontStretch: "112%" }}>
+          {titleOf(e)}
+        </div>
+        {e.details?.place ? (
+          <div className="text-[14px] text-quiet">
+            {e.details.place}
+            {e.details.place_detail ? `, ${e.details.place_detail}` : ""}
+          </div>
+        ) : null}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
+          <span className="money flex h-[30px] items-center rounded-[15px] bg-ground px-3 text-[14px] font-bold">
+            {signedIn ? "You lock" : "From"} {formatUsdc(price)}
+          </span>
+          <span className="text-[14px] text-quiet">{e.chain.registeredCount} going</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+const STEPS = [
+  { n: 1, title: "Lock a deposit", body: "RSVP with a small USDC deposit. Reliable people lock less: your wristband tier sets your price.", style: { background: "#FFD60A" } },
+  { n: 2, title: "Show up", body: "Your ticket is a QR code that changes every 15 seconds. The host scans it at the door.", style: { background: "#FF6B2C" } },
+  { n: 3, title: "Get paid back", body: "Everyone who came gets their deposit back plus a share of the no-shows' deposits.", style: { boxShadow: "inset 0 0 0 2px #17153B" } },
+];
+
+/** web-explore.png: "How ShowUp works" and the footer (browser only). */
+function HowItWorks() {
+  return (
+    <div className="mx-auto hidden max-w-[1200px] px-8 pb-12 pt-20 web:block">
+      <h2 className="type-display m-0 text-[44px] leading-[1.05] tracking-[-0.8px]" style={{ fontStretch: "118%" }}>
+        How ShowUp works
+      </h2>
+      <ol className="m-0 mt-7 grid list-none grid-cols-3 gap-5 p-0">
+        {STEPS.map((s) => (
+          <li key={s.n} className="rounded-[26px] bg-white px-[26px] pb-7 pt-[26px]">
+            <span className="flex size-10 items-center justify-center rounded-full text-[15px] font-extrabold" style={s.style}>
+              {s.n}
+            </span>
+            <h3 className="m-0 mt-6 text-[22px] font-extrabold" style={{ fontStretch: "118%" }}>
+              {s.title}
+            </h3>
+            <p className="m-0 mt-2 text-[15px] leading-[1.55] text-quiet">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4">
+        <Logo size={26} />
+        <p className="m-0 text-[14px] text-quiet">Deposits in USDC on Solana. Hosts never hold your money.</p>
+      </footer>
+    </div>
+  );
+}
