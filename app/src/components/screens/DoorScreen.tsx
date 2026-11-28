@@ -504,6 +504,11 @@ function ByName({
       <div className="mx-5 mt-3.5 text-[14px] text-quiet">
         {query ? `${matches.length} ${matches.length === 1 ? "person matches" : "people match"}` : `${people.length} on the list`}
       </div>
+      {people.length === 0 ? (
+        <p className="mx-5 mt-3 text-[15px] text-quiet">Nobody has RSVP&apos;d to this event yet.</p>
+      ) : query && matches.length === 0 ? (
+        <p className="mx-5 mt-3 text-[15px] text-quiet">No one matches “{q.trim()}”. Try part of their name or the start of their wallet.</p>
+      ) : null}
       <ul className="m-0 mt-1 list-none px-5 py-0">
         {matches.map((p) => (
           <li key={p.attendee} className="border-b border-line py-2.5">

@@ -55,6 +55,10 @@ export function explainError(err: unknown): Explained {
   if (/reject|denied|cancel|declined/.test(msg)) {
     return { title: "You closed the request in your wallet.", action: "Nothing was sent. Try again when you're ready." };
   }
+  // SPL Token error 1 is InsufficientFunds: the token (USDC) balance, not SOL.
+  if (/tokenkegqfezyinwajbnbgkpfxcwubvf9ss623vq5da[^\n]*(0x1\b|insufficient funds)|error: insufficient funds/.test(msg)) {
+    return { title: "Not enough USDC for the deposit.", action: "Add USDC to your wallet and try again." };
+  }
   if (/insufficient (funds|lamports)|0x1\b|attempt to debit/.test(msg)) {
     return { title: "Not enough SOL for the network fee.", action: "Add a little SOL to your wallet and try again." };
   }
