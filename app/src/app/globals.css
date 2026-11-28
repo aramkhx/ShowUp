@@ -91,6 +91,13 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* No rubber-band bounce or scroll chaining anywhere: the page, sheets and the
+     sideways filter rows stop at their edges (iOS Safari 16+, Chrome, Firefox). */
+  html,
+  body,
+  * {
+    overscroll-behavior: none;
+  }
   body {
     background: var(--color-ground);
     color: var(--color-ink);
