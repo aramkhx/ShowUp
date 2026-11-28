@@ -19,10 +19,13 @@ export function PosterArt({
   stripeHeight = 32,
   stripeRotate = -6,
   stripeText,
+  numeralTop,
 }: {
   color: PosterColor;
   day: number | string;
   numeralSize?: number;
+  /** px from the top; defaults to a slight crop above the card. */
+  numeralTop?: number;
   stripeTop?: string;
   stripeHeight?: number;
   stripeRotate?: number;
@@ -34,7 +37,7 @@ export function PosterArt({
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
         className="type-band absolute leading-none"
-        style={{ right: -numeralSize * 0.05, top: -numeralSize * 0.2, fontSize: numeralSize, color: p.numerals, letterSpacing: -numeralSize * 0.022 }}
+        style={{ right: -numeralSize * 0.055, top: numeralTop ?? -numeralSize * 0.2, fontSize: numeralSize, color: p.numerals, letterSpacing: -numeralSize * 0.022 }}
       >
         {day}
       </div>
@@ -113,7 +116,11 @@ export function Banner({
   className = "",
   style,
   numeralSize,
+  numeralTop,
   stripeText,
+  stripeTop,
+  stripeRotate,
+  stripeHeight,
   children,
 }: {
   color: PosterColor;
@@ -123,7 +130,11 @@ export function Banner({
   className?: string;
   style?: CSSProperties;
   numeralSize?: number;
+  numeralTop?: number;
   stripeText?: string[];
+  stripeTop?: string;
+  stripeRotate?: number;
+  stripeHeight?: number;
   children?: ReactNode;
 }) {
   const p = POSTER[color];
@@ -148,7 +159,16 @@ export function Banner({
           />
         </>
       ) : (
-        <PosterArt color={color} day={day} numeralSize={numeralSize} stripeText={stripeText} />
+        <PosterArt
+          color={color}
+          day={day}
+          numeralSize={numeralSize}
+          numeralTop={numeralTop}
+          stripeText={stripeText}
+          stripeTop={stripeTop}
+          stripeRotate={stripeRotate}
+          stripeHeight={stripeHeight}
+        />
       )}
       <div className="relative h-full">{children}</div>
     </div>

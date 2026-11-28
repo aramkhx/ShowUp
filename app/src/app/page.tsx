@@ -1,8 +1,5 @@
-export default function Home() {
-  return (
-    <main style={{ padding: 32 }}>
-      <h1>ShowUp</h1>
-      <p>Say you&apos;ll come. Then come.</p>
-    </main>
-  );
+import { Home } from "@/components/screens/Home";
+
+export default function Page() {
+  return <Home />;
 }
