@@ -15,7 +15,7 @@ test("host: signed out asks for the host wallet", async ({ page }) => {
 
 test("host dashboard: a bad or closed address says it isn't on chain", async ({ page }) => {
   await page.goto("/host/not-a-key");
-  await expect(page.getByText("This event isn't on chain.", { exact: false })).toBeVisible();
+  await expect(page.getByText("This event isn't on chain.", { exact: false }).filter({ visible: true })).toBeVisible();
 });
 
 test("host dashboard: someone else's event is read-only", async ({ page }) => {
