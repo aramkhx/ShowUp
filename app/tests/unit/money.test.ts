@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  projectedBonus,
   formatUsdc,
   parseUsdc,
   payout,
@@ -83,5 +84,19 @@ describe("showRate", () => {
     expect(showRate({ attended: 4, noShows: 0 })).toBe(100);
     expect(showRate({ attended: 2, noShows: 1 })).toBe(66);
     expect(showRate({ attended: 0, noShows: 0 })).toBeNull();
+  });
+});
+
+describe("projectedBonus", () => {
+  it("matches the design: 2.50 at a 10% fee, 1 in 4 don't come -> +0.75", () => {
+    expect(projectedBonus(2_500_000n, 1000)).toBe(750_000n);
+  });
+  it("matches the real split for 4 x 2.50 with one no-show", () => {
+    const forfeited = 2_500_000n;
+    const fee = (forfeited * 1000n) / 10_000n;
+    expect(projectedBonus(2_500_000n, 1000)).toBe(((forfeited - fee) * 2_500_000n) / 7_500_000n);
+  });
+  it("no fee: a third of the deposit", () => {
+    expect(projectedBonus(3_000_000n, 0)).toBe(1_000_000n);
   });
 });

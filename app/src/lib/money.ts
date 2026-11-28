@@ -86,3 +86,11 @@ export function showRate(p: Record | null | undefined): number | null {
   const total = p.attended + p.noShows;
   return total === 0 ? null : Math.floor((p.attended * 100) / total);
 }
+
+/**
+ * web-event.png "+0.75 if 1 in 4 don't come": the bonus on `deposit` when a quarter of all
+ * deposits are forfeited. Share = deposit × (forfeited − fee) / attended = deposit × (1 − fee) / 3.
+ */
+export function projectedBonus(deposit: bigint, feeBps: number): bigint {
+  return (deposit * (BPS - BigInt(feeBps))) / (3n * BPS);
+}

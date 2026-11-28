@@ -13,10 +13,10 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Banner, POSTER } from "@/components/ui/Poster";
 import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
-import { dayOfMonth, fmtDay, fmtDayShort, fmtRange, fmtTime, nowSec } from "@/lib/format";
+import { dayOfMonth, fmtDay, fmtDayShort, fmtDayTime, fmtRange, fmtTime, nowSec } from "@/lib/format";
 import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { useMe } from "@/lib/hooks/useMe";
-import { formatUsdc, tierDeposit } from "@/lib/money";
+import { formatUsdc, projectedBonus, tierDeposit } from "@/lib/money";
 import { rsvp } from "@/lib/rsvp/register";
 import { depositExplanation, REGISTRATION_SPACE, rsvpLamportsNeeded, rsvpShortfall, USER_PROFILE_SPACE } from "@/lib/rsvp/rsvp";
 import { fetchRegistration, regStatusOf, statusOf } from "@/lib/solana/accounts";
@@ -162,7 +162,12 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   const nowEnough = sheet === "short" && me && shortfall.usdcShort === 0n && shortfall.solShort === 0n;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-44">
+    <div className="mx-auto min-h-dvh max-w-[430px] pb-44 web:max-w-[1200px] web:px-8 web:pb-20">
+      <Link href="/" className="hidden h-11 items-center gap-2 text-[15px] font-[650] text-ink no-underline web:mt-1 web:mb-3 web:inline-flex">
+        <Icon name="back" size={18} />
+        All events
+      </Link>
+      <div className="web:grid web:grid-cols-[minmax(0,1fr)_420px] web:items-start web:gap-x-10">
       <Banner
         color={color}
         day={dayOfMonth(start)}
@@ -174,15 +179,16 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         stripeTop="70px"
         stripeRotate={-6}
         stripeHeight={32}
-        className="h-[330px]"
+        className="h-[330px] web:col-start-1 web:h-[400px] web:rounded-[28px]"
       >
-        <div className="absolute inset-x-3 top-2.5 flex justify-between">
+        <div className="absolute bottom-10 left-9 hidden text-[15px] font-semibold web:block">{fmtDayTime(start)}</div>
+        <div className="absolute inset-x-3 top-2.5 flex justify-between web:hidden">
           <Link href="/" aria-label="Back to events" className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(15,14,42,0.28)] text-white">
             <Icon name="back" />
           </Link>
           <ShareButton title={title} />
         </div>
-        <div className="absolute inset-x-5 top-[124px]">
+        <div className="absolute inset-x-5 top-[124px] web:hidden">
           <div className="flex items-center gap-1.5 text-[14px] font-semibold">
             {event.hostName ?? "A ShowUp host"}
             {event.hostVerified ? (
@@ -199,18 +205,33 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         </div>
       </Banner>
 
-      <div className="relative -mt-[26px] rounded-t-[28px] bg-ground px-4 pt-[22px]">
-        <div className="grid grid-cols-2 gap-3 px-1">
-          <div className="flex gap-2.5">
+      <div className="hidden pt-7 web:col-start-1 web:block">
+        <div className="flex items-center gap-1.5 text-[15px] font-[650]">
+          {event.hostName ?? "A ShowUp host"}
+          {event.hostVerified ? (
+            <span className="flex size-[18px] items-center justify-center rounded-full bg-signal text-white" aria-label="Verified host" role="img">
+              <Icon name="check" size={12} strokeWidth={3.2} />
+            </span>
+          ) : null}
+        </div>
+        <h1 className="type-display m-0 mt-2 text-[64px] leading-[1] tracking-[-1.2px]">{title}</h1>
+      </div>
+
+      <div className="relative -mt-[26px] rounded-t-[28px] bg-ground px-4 pt-[22px] web:contents">
+        <div className="grid grid-cols-2 gap-3 px-1 web:col-start-1 web:mt-6 web:px-0">
+          <div className="flex gap-2.5 web:rounded-[18px] web:bg-white web:px-5 web:py-4">
             <span className="text-signal">
               <Icon name="calendar" />
             </span>
             <div>
               <div className="text-[15px] font-bold">{fmtDay(start)}</div>
-              <div className="mt-0.5 text-[13px] text-quiet">{fmtRange(start, close)}</div>
+              <div className="mt-0.5 text-[13px] text-quiet">
+                {fmtRange(start, close)}
+                {event.details?.doors_at ? <span className="hidden web:inline">, doors {fmtTime(Math.floor(new Date(event.details.doors_at).getTime() / 1000))}</span> : null}
+              </div>
             </div>
           </div>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 web:rounded-[18px] web:bg-white web:px-5 web:py-4">
             <span className="text-signal">
               <Icon name="pin" />
             </span>
@@ -221,7 +242,10 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
           </div>
         </div>
 
-        <section aria-label="Deposit" className="mt-[18px] rounded-[24px] bg-white px-[18px] pb-4 pt-[18px]">
+        <section
+          aria-label="Deposit"
+          className="mt-[18px] rounded-[24px] bg-white px-[18px] pb-4 pt-[18px] web:sticky web:top-6 web:col-start-2 web:row-span-6 web:row-start-1 web:mt-0 web:self-start web:rounded-[28px] web:px-[26px] web:pb-6 web:pt-[26px]"
+        >
           <div className="flex items-center justify-between">
             <div className="text-[14px] text-quiet">{me ? "You lock" : "Deposit, depending on your band"}</div>
             {me ? <BandChip tier={tier} size="md" /> : null}
@@ -245,17 +269,58 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
             />
             <Outcome dot="bg-danger" label="No-show" text={`${me ? formatUsdc(deposit) : "Your deposit"} goes to people who came`} last />
           </dl>
+          <div className="hidden web:block">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[16px] bg-ground px-4 py-3">
+              <div>
+                <div className="type-display money text-[21px] leading-tight">{formatUsdc(BigInt(c.totalDeposits.toString()))} USDC</div>
+                <div className="text-[13px] text-quiet">
+                  locked by {c.registeredCount} {c.registeredCount === 1 ? "person" : "people"}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="type-display money text-[21px] leading-tight text-signal">+{formatUsdc(projectedBonus(me ? deposit : tierDeposit(base, "trusted"), c.feeBps))}</div>
+                <div className="text-[13px] text-quiet">if 1 in 4 don&apos;t come</div>
+              </div>
+            </div>
+            <div className="mt-[18px]">
+              <Action
+                me={Boolean(me)}
+                connected={Boolean(publicKey)}
+                isHost={isHost}
+                myReg={myReg}
+                status={status}
+                started={started}
+                full={spotsLeft <= 0}
+                deposit={deposit}
+                pda={pdaText}
+                onConnect={flow.open}
+                onRsvp={startRsvp}
+              />
+            </div>
+            <p className="m-0 mt-3 text-center text-[13.5px] text-quiet">ShowUp keeps {c.feeBps / 100}% of no-show deposits. Never yours.</p>
+          </div>
         </section>
 
         {event.details?.description ? (
-          <section className="mt-6 px-1">
-            <h2 className="m-0 text-[18px] font-bold">About</h2>
-            <p className="m-0 mt-2 whitespace-pre-line text-[15px] leading-[1.6]">{event.details.description}</p>
+          <section className="mt-6 px-1 web:col-start-1 web:mt-10 web:max-w-[620px] web:px-0">
+            <h2 className="m-0 text-[18px] font-bold web:text-[22px]">About</h2>
+            <p className="m-0 mt-2 whitespace-pre-line text-[15px] leading-[1.6] web:text-[17px]">{event.details.description}</p>
           </section>
         ) : null}
+        <section className="hidden web:col-start-1 web:mt-9 web:block">
+          <h2 className="m-0 text-[22px] font-bold">Who&apos;s going</h2>
+          <div className="mt-3 flex items-center gap-3 text-[16px]">
+            <GoingDots ring="#EEF0F5" size={32} />
+            <span>
+              <b className="font-[750]">{c.registeredCount} going</b>
+              {status === "open" && !started ? <span className="text-quiet">, {Math.max(spotsLeft, 0)} spots left</span> : null}
+            </span>
+          </div>
+        </section>
+      </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] bg-gradient-to-t from-ground via-ground to-transparent px-5 pb-5 pt-6">
+      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] web:hidden bg-gradient-to-t from-ground via-ground to-transparent px-5 pb-5 pt-6">
         <Action
           me={Boolean(me)}
           connected={Boolean(publicKey)}
