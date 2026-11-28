@@ -45,7 +45,7 @@ export function TicketsScreen() {
   const locked = mine?.upcoming.reduce((s, t) => s + BigInt(t.reg.deposit.toString()), 0n) ?? 0n;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] pb-32">
       <div className="flex items-center justify-between px-5 pt-5">
         <h1 className="type-display m-0 text-[30px]" style={{ fontStretch: "118%" }}>
           Tickets

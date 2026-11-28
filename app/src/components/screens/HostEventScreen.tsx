@@ -30,7 +30,7 @@ type Run = { kind: "idle" } | { kind: "running"; progress: SettleProgress } | { 
 
 export function HostEventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
+    <div className="mx-auto min-h-dvh web:max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
       <Skeleton className="h-[156px] rounded-none rounded-b-[28px]" />
       <div className="px-5 pt-5">
         <Skeleton className="h-9 w-2/3" />
@@ -119,7 +119,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
   if (!pda) return <NotFound />;
   if (loadError) {
     return (
-      <div className="mx-auto max-w-[430px] p-4">
+      <div className="mx-auto web:max-w-[430px] p-4">
         <ErrorNote {...explainError(loadError)} onRetry={() => void reload()} />
       </div>
     );
@@ -199,7 +199,7 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
   const pctIn = total ? Math.round((came / total) * 100) : 0;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32 web:max-w-[1200px] web:px-8 web:pb-16">
+    <div className="mx-auto min-h-dvh pb-32 web:max-w-[1200px] web:px-8 web:pb-16">
       <Banner
         color={posterOf(event)}
         day={dayOfMonth(start)}
@@ -402,7 +402,7 @@ function TimelineStep({ n, done, active, line, children }: { n: number; done: bo
 
 function Settled({ pda }: { pda: string }) {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] px-4 pb-32 pt-10">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] px-4 pb-32 pt-10">
       <EmptyState
         line="Everyone's settled. Deposits and bonuses are in people's wallets, and the event's storage fee is back in yours."
         action={<ButtonLink href="/host" size="md">Back to your events</ButtonLink>}
@@ -417,7 +417,7 @@ function Settled({ pda }: { pda: string }) {
 
 function NotFound() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] px-4 pb-32 pt-10">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] px-4 pb-32 pt-10">
       <EmptyState line="This event isn't on chain. It may have been settled and closed." action={<ButtonLink href="/host" size="md">Your events</ButtonLink>} />
       <FloatingNav />
     </div>

@@ -427,7 +427,7 @@ export function CreateEventScreen() {
 
 function Page({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto min-h-dvh max-w-[430px] pb-16 web:max-w-[1200px] web:px-8">
+    <main className="mx-auto min-h-dvh pb-16 web:max-w-[1200px] web:px-8">
       <div className="flex h-14 items-center gap-1 px-2 web:h-auto web:px-0 web:pt-4">
         <Link href="/host" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-ink web:hidden">
           <Icon name="close" />

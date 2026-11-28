@@ -127,5 +127,6 @@ export function WebNav({ onDark = false }: { onDark?: boolean }) {
 export function SiteNav() {
   const path = usePathname() ?? "/";
   if (path === "/" || /^\/host\/[^/]+\/door/.test(path) || path.startsWith("/kit")) return null;
-  return <WebNav />;
+  // A ticket is a full-page Night screen: use the on-dark nav there.
+  return <WebNav onDark={/^\/tickets\/[^/]+/.test(path)} />;
 }

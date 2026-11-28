@@ -77,7 +77,7 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
   const hi = firstName(me?.name ?? null);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32 web:max-w-none web:pb-0">
+    <div className="mx-auto min-h-dvh pb-32 web:max-w-none web:pb-0">
       <WebHero featured={events?.[0] ?? null} onPhone={heroOnPhone} onConnect={flow.open} />
       {heroOnPhone ? null : (
       <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">

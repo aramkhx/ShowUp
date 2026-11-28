@@ -111,7 +111,7 @@ function useCountUp(target: bigint, ms = 900): bigint {
 
 export function AfterEventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] px-5 pt-5" role="status" aria-busy="true" aria-label="Loading your result">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] px-5 pt-5" role="status" aria-busy="true" aria-label="Loading your result">
       <Skeleton className="h-10 w-1/2" />
       <Skeleton className="mt-8 h-28" />
       <Skeleton className="mt-6 h-32 rounded-[24px]" />
@@ -240,7 +240,7 @@ export function AfterEventScreen({ pda: pdaText }: { pda: string }) {
     const p = pending(chain, reg, nowSec());
     if (p.kind === "not_over") {
       return (
-        <main className="mx-auto min-h-dvh max-w-[430px] pb-10">
+        <main className="mx-auto min-h-dvh web:max-w-[430px] pb-10">
           {header(title, null)}
           <div className="mx-4 mt-6">
             <EmptyState line="This event hasn't ended yet." action={<ButtonLink href={`/tickets/${pdaText}`} size="md">Show ticket</ButtonLink>} />
@@ -250,7 +250,7 @@ export function AfterEventScreen({ pda: pdaText }: { pda: string }) {
     }
     if (p.kind === "claim") {
       return (
-        <main className="mx-auto min-h-dvh max-w-[430px] pb-10">
+        <main className="mx-auto min-h-dvh web:max-w-[430px] pb-10">
           {header(title, endedAt)}
           <div className="px-5 pt-6">
             <h1 className="m-0 text-[40px] font-extrabold leading-[0.95] tracking-[-0.6px]" style={{ fontStretch: "125%" }}>
@@ -278,7 +278,7 @@ export function AfterEventScreen({ pda: pdaText }: { pda: string }) {
 
   if (!result) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px] pb-10">
+      <main className="mx-auto min-h-dvh web:max-w-[430px] pb-10">
         {header(title, endedAt)}
         <div className="mx-4 mt-6">
           <EmptyState
@@ -307,7 +307,7 @@ export function AfterEventScreen({ pda: pdaText }: { pda: string }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto min-h-dvh max-w-[430px] px-4 pt-10">{children}</main>;
+  return <main className="mx-auto min-h-dvh web:max-w-[430px] px-4 pt-10">{children}</main>;
 }
 
 function ResultView({
@@ -338,7 +338,7 @@ function ResultView({
   const tone = outcome === "no_show" ? "text-danger" : "text-signal";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col pb-8">
+    <main className="mx-auto flex min-h-dvh web:max-w-[430px] flex-col pb-8">
       {header(title, endedAt)}
       <div className="relative px-5 pt-6">
         {outcome !== "refund" ? (

@@ -30,7 +30,7 @@ type MyReg = "none" | "registered" | "attended";
 
 export function EventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
+    <div className="mx-auto min-h-dvh web:max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
       <Skeleton className="h-[330px] rounded-none" />
       <div className="relative -mt-[26px] rounded-t-[28px] bg-ground px-4 pt-[22px]">
         <Skeleton className="h-10 w-2/3" />
@@ -106,7 +106,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   }
   if (loadError) {
     return (
-      <div className="mx-auto max-w-[430px] p-4">
+      <div className="mx-auto web:max-w-[430px] p-4">
         <ErrorNote {...explainError(loadError)} onRetry={() => void reload()} />
       </div>
     );
@@ -165,7 +165,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   const nowEnough = sheet === "short" && me && shortfall.usdcShort === 0n && shortfall.solShort === 0n;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-44 web:max-w-[1200px] web:px-8 web:pb-20">
+    <div className="mx-auto min-h-dvh pb-44 web:max-w-[1200px] web:px-8 web:pb-20">
       <Link href="/" className="hidden h-11 items-center gap-2 text-[15px] font-[650] text-ink no-underline web:mt-1 web:mb-3 web:inline-flex">
         <Icon name="back" size={18} />
         All events
@@ -323,7 +323,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
       </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] web:hidden bg-gradient-to-t from-ground via-ground to-transparent px-5 pb-5 pt-6">
+      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto web:hidden bg-gradient-to-t from-ground via-ground to-transparent px-5 pb-5 pt-6">
         <Action
           me={Boolean(me)}
           connected={Boolean(publicKey)}
@@ -471,7 +471,7 @@ function ShareButton({ title }: { title: string }) {
 
 function NotFound() {
   return (
-    <div className="mx-auto max-w-[430px] p-4 pt-10">
+    <div className="mx-auto web:max-w-[430px] p-4 pt-10">
       <EmptyState line="This event doesn't exist, or it has already been settled and closed." action={<ButtonLink href="/" size="md">Find an event</ButtonLink>} />
     </div>
   );

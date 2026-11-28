@@ -79,7 +79,7 @@ export function ProfileScreen() {
 
   if (!publicKey) {
     return (
-      <div className="mx-auto min-h-dvh max-w-[430px] px-4 pb-32 pt-6">
+      <div className="mx-auto min-h-dvh web:max-w-[430px] px-4 pb-32 pt-6">
         <h1 className="type-display m-0 px-1 text-[30px]" style={{ fontStretch: "118%" }}>
           Profile
         </h1>
@@ -95,7 +95,7 @@ export function ProfileScreen() {
   const rows = history?.wallet === wallet ? history.rows : null;
   if (!me || me.wallet !== wallet) {
     return (
-      <div className="mx-auto min-h-dvh max-w-[430px] px-5 pb-32 pt-6" role="status" aria-busy="true" aria-label="Loading your profile">
+      <div className="mx-auto min-h-dvh web:max-w-[430px] px-5 pb-32 pt-6" role="status" aria-busy="true" aria-label="Loading your profile">
         <Skeleton className="h-14 w-2/3" />
         <Skeleton className="mt-10 h-24" />
         <Skeleton className="mt-8 h-24 rounded-[24px]" />
@@ -107,7 +107,7 @@ export function ProfileScreen() {
   const tier = me.tier;
   const name = me.name ?? shortAddress(wallet);
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] overflow-x-hidden pb-32">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] overflow-x-hidden pb-32">
       <div className="flex items-center gap-4 px-5 pt-5">
         <Avatar name={me.name ?? wallet.slice(0, 2)} seed={wallet} size={52} />
         <div className="min-w-0 flex-1">

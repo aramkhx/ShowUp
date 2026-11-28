@@ -96,7 +96,7 @@ export function AdminScreen() {
 
   if (loadError) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px]">
+      <main className="mx-auto min-h-dvh web:max-w-[430px]">
         {top}
         <div className="m-4">
           <ErrorNote {...explainError(loadError)} onRetry={() => void reload()} />
@@ -106,7 +106,7 @@ export function AdminScreen() {
   }
   if (!wallet.publicKey) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px]">
+      <main className="mx-auto min-h-dvh web:max-w-[430px]">
         {top}
         <div className="m-4">
           <EmptyState line="Connect the ShowUp admin wallet." action={<Button size="md" onClick={flow.open}>Connect wallet</Button>} />
@@ -116,7 +116,7 @@ export function AdminScreen() {
   }
   if (!data) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading admin">
+      <main className="mx-auto min-h-dvh web:max-w-[430px]" role="status" aria-busy="true" aria-label="Loading admin">
         {top}
         <Skeleton className="mx-4 mt-5 h-36 rounded-[28px]" />
         <Skeleton className="mx-4 mt-4 h-36 rounded-[28px]" />
@@ -125,7 +125,7 @@ export function AdminScreen() {
   }
   if (!wallet.publicKey.equals(data.config.admin)) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px]">
+      <main className="mx-auto min-h-dvh web:max-w-[430px]">
         {top}
         <div className="m-4">
           <EmptyState line="This page is for the ShowUp admin." />
@@ -173,7 +173,7 @@ export function AdminScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col pb-6">
+    <main className="mx-auto flex min-h-dvh web:max-w-[430px] flex-col pb-6">
       {top}
       <section className="mx-4 mt-5 rounded-[28px] bg-ink px-5 py-5 text-white">
         <div className="text-[15px] text-[#B9B8D6]">Treasury</div>

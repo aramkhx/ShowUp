@@ -100,7 +100,9 @@ export function DoorScreen({ pda: pdaText }: { pda: string }) {
 
   const ready = Boolean(chain && setup?.scanner && chain.scannerKey.equals(setup.scanner.publicKey) && setup.lamports >= SCANNER_MIN_LAMPORTS);
   // Night screen; the scan view ends in the white result panel; "by name" is Ground.
-  useEdgeColors(view === "names" ? "#EEF0F5" : "#0F0E2A", view === "names" ? "#EEF0F5" : ready ? "#FFFFFF" : "#0F0E2A");
+  useEdgeColors(view === "names" ? "#EEF0F5" : "#0F0E2A", view === "names" ? "#EEF0F5" : ready ? "#FFFFFF" : "#0F0E2A", {
+    page: view === "names" ? undefined : "#0F0E2A",
+  });
 
   const checkIn = useCallback(
     async (attendee: string): Promise<Result> => {
@@ -290,7 +292,7 @@ export function DoorScreen({ pda: pdaText }: { pda: string }) {
 
 function Dark({ back, count, children }: { back: string; count: string; children: React.ReactNode }) {
   return (
-    <main className="relative mx-auto min-h-dvh max-w-[430px] overflow-hidden bg-night text-white">
+    <main className="relative mx-auto min-h-dvh web:max-w-[430px] overflow-hidden bg-night text-white">
       <div className="relative z-[2] flex h-14 items-center justify-between pl-2 pr-3">
         <div className="flex items-center gap-1">
           <Link href={back} aria-label="Back to dashboard" className="flex size-11 items-center justify-center text-white">
@@ -476,7 +478,7 @@ function ByName({
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[430px] flex-col bg-ground pb-6 text-ink">
+    <main className="mx-auto flex min-h-dvh web:max-w-[430px] flex-col bg-ground pb-6 text-ink">
       <div className="flex h-14 items-center justify-between pl-2 pr-3">
         <div className="flex items-center gap-1">
           <button type="button" onClick={onBack} aria-label="Back to scanner" className="flex size-11 items-center justify-center">

@@ -32,7 +32,7 @@ const NIGHT = "#0F0E2A";
 
 export function TicketSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] bg-night px-[45px] pt-[72px]" role="status" aria-busy="true" aria-label="Loading ticket">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] bg-night px-[45px] pt-[72px]" role="status" aria-busy="true" aria-label="Loading ticket">
       <Skeleton className="h-[460px] rounded-[28px] bg-white/10" />
     </div>
   );
@@ -40,7 +40,7 @@ export function TicketSkeleton() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative mx-auto min-h-dvh max-w-[430px] overflow-hidden bg-night pb-10 text-white">
+    <main className="relative mx-auto min-h-dvh web:max-w-[430px] overflow-hidden bg-night pb-10 text-white">
       <div className="relative z-10 flex h-14 items-center gap-1 px-2">
         <Link href="/tickets" aria-label="Back to your tickets" className="flex h-11 w-11 items-center justify-center text-white">
           <Icon name="back" />
@@ -67,7 +67,7 @@ export function TicketScreen({ pda: pdaText }: { pda: string }) {
   }, [pdaText]);
 
   const [event, setEvent] = useState<EventView | null | undefined>(undefined);
-  useEdgeColors("#0F0E2A", "#0F0E2A");
+  useEdgeColors("#0F0E2A", "#0F0E2A", { page: "#0F0E2A" });
   const [reg, setReg] = useState<RegistrationAccount | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [key, setKey] = useState<nacl.SignKeyPair | null>(null);

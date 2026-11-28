@@ -52,7 +52,7 @@ export function HostHomeScreen() {
   const mine = rows && rows.wallet === publicKey?.toBase58() ? rows.list : null;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] pb-32">
+    <div className="mx-auto min-h-dvh web:max-w-[430px] pb-32">
       <div className="flex items-center justify-between px-5 pt-5">
         <h1 className="type-display m-0 text-[30px]" style={{ fontStretch: "118%" }}>
           Host

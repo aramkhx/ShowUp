@@ -48,6 +48,30 @@ test.describe("responsive layouts", () => {
     });
   }
 
+  // Phone layouts fill the width up to 760px: no strips of bare page at the sides (seen on
+  // bigger phones and in landscape when screens were capped at 430px).
+  for (const width of [360, 430, 480, 600, 759]) {
+    test(`no side gutters at ${width}px`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width, height: 900 });
+      for (const route of await routes()) {
+        await page.goto(route);
+        await page.waitForLoadState("networkidle").catch(() => {});
+        const bare = await page.evaluate((w) => {
+          const out: string[] = [];
+          for (const y of [40, 200, 400]) {
+            for (const x of [1, w - 2]) {
+              const el = document.elementFromPoint(x, y);
+              if (!el || el === document.body || el === document.documentElement) out.push(`${x},${y}`);
+            }
+          }
+          return out;
+        }, width);
+        expect(bare, `${route} at ${width}px: bare page at the edges`).toEqual([]);
+      }
+    });
+  }
+
   test("browser right panels stay in view while scrolling", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/e/${await anUpcomingEventPda()}`);
