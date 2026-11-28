@@ -14,6 +14,7 @@ import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events"
 import { dayOfMonth, fmtDayTime, fmtTime, nowSec } from "@/lib/format";
 import { planSettle, settleSteps, settleSummary, timeline, type SettleInput, type Step } from "@/lib/host/settle";
 import { runSettle, type SettleProgress } from "@/lib/host/runSettle";
+import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { formatUsdc } from "@/lib/money";
 import { fetchRegistrationsForEvent, regStatusOf, statusOf } from "@/lib/solana/accounts";
 import { explainError, type Explained } from "@/lib/solana/errors";
@@ -90,15 +91,21 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
       (d) => !cancelled && setData(d),
       (e) => !cancelled && setLoadError(e),
     );
-    // Live counts: every check-in (and every settle step) changes the Event account.
-    const sub = connection.onAccountChange(pda, () => {
-      load(pda, connection).then((d) => !cancelled && setData(d), () => {});
-    });
     return () => {
       cancelled = true;
-      void connection.removeAccountChangeListener(sub);
     };
   }, [pda, connection]);
+
+  // Live counts: every check-in (and every settle step) changes the Event account.
+  const live = useEventAccount(pda);
+  useEffect(() => {
+    if (!pda || live.version < 2) return;
+    let cancelled = false;
+    load(pda, connection).then((d) => !cancelled && setData(d), () => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pda, connection, live.version]);
 
   if (run.kind === "done") return <Settled pda={pdaText} />;
   if (!pda) return <NotFound />;

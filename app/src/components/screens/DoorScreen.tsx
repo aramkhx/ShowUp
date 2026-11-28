@@ -13,6 +13,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Stamp } from "@/components/ui/Stamp";
 import { fmtTime, nowSec } from "@/lib/format";
+import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { formatUsdc, tierFor, type Tier } from "@/lib/money";
 import { checkInWithScanner, setUpScanner } from "@/lib/scanner/checkIn";
 import { getOrCreateScannerKey, loadScannerKey, SCANNER_MIN_LAMPORTS } from "@/lib/scanner/key";
@@ -112,18 +113,25 @@ export function DoorScreen({ pda: pdaText }: { pda: string }) {
       },
       (e) => !cancelled && setLoadError(e),
     );
-    const sub = connection.onAccountChange(pda, () => {
-      Promise.all([fetchEvent(pda), loadPeople(pda)]).then(([c, p]) => {
-        if (cancelled) return;
-        setChain(c);
-        setPeople(p);
-      }, () => {});
-    });
     return () => {
       cancelled = true;
-      void connection.removeAccountChangeListener(sub);
     };
   }, [pda, connection]);
+
+  // Live "<a> of <r> in": refresh on every change to the Event account.
+  const live = useEventAccount(pda);
+  useEffect(() => {
+    if (!pda || live.version < 2) return;
+    let cancelled = false;
+    Promise.all([fetchEvent(pda), loadPeople(pda)]).then(([c, p]) => {
+      if (cancelled) return;
+      setChain(c);
+      setPeople(p);
+    }, () => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pda, live.version]);
 
   const ready = Boolean(chain && setup?.scanner && chain.scannerKey.equals(setup.scanner.publicKey) && setup.lamports >= SCANNER_MIN_LAMPORTS);
 

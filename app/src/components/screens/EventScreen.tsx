@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Banner, POSTER } from "@/components/ui/Poster";
 import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
 import { dayOfMonth, fmtDay, fmtDayShort, fmtRange, fmtTime, nowSec } from "@/lib/format";
+import { useEventAccount } from "@/lib/hooks/useEventAccount";
 import { useMe } from "@/lib/hooks/useMe";
 import { formatUsdc, tierDeposit } from "@/lib/money";
 import { rsvp } from "@/lib/rsvp/register";
@@ -52,6 +53,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   }, [pdaText]);
 
   const [event, setEvent] = useState<EventView | null | undefined>(undefined);
+  const live = useEventAccount(pda);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [myReg, setMyReg] = useState<MyReg>("none");
   const [rent, setRent] = useState<{ registration: bigint; profile: bigint } | null>(null);
@@ -109,7 +111,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   if (event === undefined) return <EventSkeleton />;
   if (event === null) return <NotFound />;
 
-  const c = event.chain;
+  const c = live.account ?? event.chain; // live pot over websocket
   const title = titleOf(event);
   const color = posterOf(event);
   const photo = event.details?.banner_url ?? null;
