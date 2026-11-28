@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { planSettle, settleSteps, type SettleInput } from "@/lib/host/settle";
+
+const NOW = 1_800_000_000;
+const regs = (attended: number, registered: number): SettleInput["regs"] => [
+  ...Array.from({ length: attended }, (_, i) => ({ attendee: `a${i}`, status: "attended" as const })),
+  ...Array.from({ length: registered }, (_, i) => ({ attendee: `r${i}`, status: "registered" as const })),
+];
+
+describe("planSettle", () => {
+  it("waits while check-in is open", () => {
+    expect(planSettle({ status: "open", attendedCount: 1, checkinCloseTs: NOW, regs: regs(1, 1) }, NOW)).toEqual({ kind: "blocked", reason: "checkin-open" });
+  });
+
+  it("fresh finalized-to-be event: finalize, pay attendees, mark no-shows, close", () => {
+    const p = planSettle({ status: "open", attendedCount: 2, checkinCloseTs: NOW - 1, regs: regs(2, 3) }, NOW);
+    expect(p).toEqual({ kind: "run", finalize: true, claims: ["a0", "a1"], noShows: ["r0", "r1", "r2"], close: true });
+  });
+
+  it("half-resolved event only plans what's left (resumable)", () => {
+    // Finalized already; a0 and r0 were resolved before the tab closed.
+    const left = [{ attendee: "a1", status: "attended" as const }, { attendee: "r1", status: "registered" as const }];
+    const p = planSettle({ status: "finalized", attendedCount: 2, checkinCloseTs: NOW - 99, regs: left }, NOW);
+    expect(p).toEqual({ kind: "run", finalize: false, claims: ["a1"], noShows: ["r1"], close: true });
+  });
+
+  it("cancelled event: refund everyone (even people checked in), no no-shows", () => {
+    const p = planSettle({ status: "cancelled", attendedCount: 1, checkinCloseTs: NOW + 999, regs: regs(1, 2) }, NOW);
+    expect(p).toMatchObject({ finalize: false, claims: ["a0", "r0", "r1"], noShows: [] });
+  });
+
+  it("nobody attended: refund everyone through claim", () => {
+    const p = planSettle({ status: "open", attendedCount: 0, checkinCloseTs: NOW - 1, regs: regs(0, 3) }, NOW);
+    expect(p).toMatchObject({ finalize: true, claims: ["r0", "r1", "r2"], noShows: [] });
+  });
+
+  it("all resolved: close only", () => {
+    expect(planSettle({ status: "finalized", attendedCount: 3, checkinCloseTs: NOW - 9, regs: [] }, NOW)).toEqual({
+      kind: "run", finalize: false, claims: [], noShows: [], close: true,
+    });
+  });
+});
+
+describe("settleSteps", () => {
+  it("batches claims by 3 and no-shows by 8, finalize first and close last", () => {
+    const p = planSettle({ status: "open", attendedCount: 7, checkinCloseTs: NOW - 1, regs: regs(7, 9) }, NOW);
+    if (p.kind !== "run") throw new Error("expected run");
+    const steps = settleSteps(p);
+    expect(steps.map((s) => s.kind)).toEqual(["finalize", "claim", "claim", "claim", "noShow", "noShow", "close"]);
+    expect(steps.filter((s) => s.kind === "claim").map((s) => ("attendees" in s ? s.attendees.length : 0))).toEqual([3, 3, 1]);
+  });
+});
