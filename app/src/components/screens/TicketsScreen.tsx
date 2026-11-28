@@ -75,7 +75,7 @@ export function TicketsScreen() {
           <ErrorNote {...explainError(error)} onRetry={() => setAttempt((a) => a + 1)} />
         </div>
       ) : !mine ? (
-        <div className="mx-4 mt-5 flex flex-col gap-3" aria-busy="true" aria-label="Loading tickets">
+        <div className="mx-4 mt-5 flex flex-col gap-3" role="status" aria-busy="true" aria-label="Loading tickets">
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-[130px] rounded-[24px]" />
           <Skeleton className="h-[130px] rounded-[24px]" />

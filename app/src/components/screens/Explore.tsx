@@ -75,7 +75,8 @@ export function Explore() {
       <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
         <Logo size={28} />
         {me ? (
-          <Link href="/profile" aria-label={`Your profile, band ${me.tier}`} className="flex items-center gap-2 no-underline">
+          <Link href="/profile" className="flex items-center gap-2 no-underline">
+              <span className="sr-only">Your profile, band</span>
             <BandChip tier={me.tier} />
             <Avatar name={me.name ?? me.wallet} seed={me.wallet} />
           </Link>
@@ -121,7 +122,7 @@ export function Explore() {
           <ErrorNote {...explainError(error)} onRetry={load} />
         </div>
       ) : shown === null ? (
-        <div className="mx-4 mt-4" aria-busy="true" aria-label="Loading events">
+        <div className="mx-4 mt-4" role="status" aria-busy="true" aria-label="Loading events">
           <Skeleton className="h-[236px] rounded-[26px]" />
           {[0, 1, 2].map((i) => (
             <div key={i} className="mt-4 flex items-center gap-3.5 px-1">
@@ -190,7 +191,7 @@ function Featured({ e, price, signedIn }: { e: EventView; price: bigint; signedI
   const photo = e.details?.banner_url ?? null;
   const ring = photo ? "#0F0E2A" : POSTER[color].bg;
   return (
-    <Link href={`/e/${e.pda.toBase58()}`} className="mx-4 mt-4 block no-underline" aria-label={`${title}, ${fmtWeekday(start)} ${fmtTime(start)}`}>
+    <Link href={`/e/${e.pda.toBase58()}`} className="mx-4 mt-4 block no-underline">
       <Banner
         color={color}
         day={dayOfMonth(start)}

@@ -65,9 +65,11 @@ export function WelcomeArt({ tagTitle = "Anchor Night", tagDate = "Thu 10 Dec", 
           <span className="type-band leading-none" style={{ fontSize: b.font }}>
             {b.label}
           </span>
-          <span className="type-band text-[14px] font-bold" style={{ opacity: b.tier === "new" ? 0.42 : 0.5, wordSpacing: 12 }}>
-            {"ShowUp ".repeat(8)}
-          </span>
+          <span
+            className="type-band band-print text-[14px] font-bold"
+            style={{ opacity: b.tier === "new" ? 0.42 : 0.5, wordSpacing: 12 }}
+            data-print={"ShowUp ".repeat(8)}
+          />
         </div>
       ))}
       <div

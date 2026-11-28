@@ -111,7 +111,7 @@ function useCountUp(target: bigint, ms = 900): bigint {
 
 export function AfterEventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] px-5 pt-5" aria-busy="true" aria-label="Loading your result">
+    <div className="mx-auto min-h-dvh max-w-[430px] px-5 pt-5" role="status" aria-busy="true" aria-label="Loading your result">
       <Skeleton className="h-10 w-1/2" />
       <Skeleton className="mt-8 h-28" />
       <Skeleton className="mt-6 h-32 rounded-[24px]" />

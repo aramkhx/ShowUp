@@ -29,7 +29,7 @@ type MyReg = "none" | "registered" | "attended";
 
 export function EventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px]" aria-busy="true" aria-label="Loading event">
+    <div className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
       <Skeleton className="h-[330px] rounded-none" />
       <div className="relative -mt-[26px] rounded-t-[28px] bg-ground px-4 pt-[22px]">
         <Skeleton className="h-10 w-2/3" />

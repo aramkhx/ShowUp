@@ -31,7 +31,7 @@ const NIGHT = "#0F0E2A";
 
 export function TicketSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px] bg-night px-[45px] pt-[72px]" aria-busy="true" aria-label="Loading ticket">
+    <div className="mx-auto min-h-dvh max-w-[430px] bg-night px-[45px] pt-[72px]" role="status" aria-busy="true" aria-label="Loading ticket">
       <Skeleton className="h-[460px] rounded-[28px] bg-white/10" />
     </div>
   );

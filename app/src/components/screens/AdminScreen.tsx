@@ -116,7 +116,7 @@ export function AdminScreen() {
   }
   if (!data) {
     return (
-      <main className="mx-auto min-h-dvh max-w-[430px]" aria-busy="true" aria-label="Loading admin">
+      <main className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading admin">
         {top}
         <Skeleton className="mx-4 mt-5 h-36 rounded-[28px]" />
         <Skeleton className="mx-4 mt-4 h-36 rounded-[28px]" />

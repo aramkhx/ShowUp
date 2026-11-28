@@ -29,7 +29,7 @@ type Run = { kind: "idle" } | { kind: "running"; progress: SettleProgress } | { 
 
 export function HostEventSkeleton() {
   return (
-    <div className="mx-auto min-h-dvh max-w-[430px]" aria-busy="true" aria-label="Loading event">
+    <div className="mx-auto min-h-dvh max-w-[430px]" role="status" aria-busy="true" aria-label="Loading event">
       <Skeleton className="h-[156px] rounded-none rounded-b-[28px]" />
       <div className="px-5 pt-5">
         <Skeleton className="h-9 w-2/3" />

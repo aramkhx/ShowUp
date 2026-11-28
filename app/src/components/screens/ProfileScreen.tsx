@@ -95,7 +95,7 @@ export function ProfileScreen() {
   const rows = history?.wallet === wallet ? history.rows : null;
   if (!me || me.wallet !== wallet) {
     return (
-      <div className="mx-auto min-h-dvh max-w-[430px] px-5 pb-32 pt-6" aria-busy="true" aria-label="Loading your profile">
+      <div className="mx-auto min-h-dvh max-w-[430px] px-5 pb-32 pt-6" role="status" aria-busy="true" aria-label="Loading your profile">
         <Skeleton className="h-14 w-2/3" />
         <Skeleton className="mt-10 h-24" />
         <Skeleton className="mt-8 h-24 rounded-[24px]" />

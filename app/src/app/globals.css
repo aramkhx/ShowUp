@@ -60,6 +60,15 @@
   }
 }
 
+/* Decorative repeated print on wristbands: drawn with CSS content so it isn't page text
+   (it is intentionally faint, and screen readers and contrast checks skip it). */
+@layer components {
+  .band-print::before {
+    content: attr(data-print);
+    white-space: pre;
+  }
+}
+
 /* Type roles. Display and money: width 125, weight 800. Band print: width 62. */
 @utility type-display {
   font-stretch: 125%;

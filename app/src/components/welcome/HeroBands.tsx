@@ -32,9 +32,7 @@ export function HeroBands({ ticketTitle, ticketDate }: { ticketTitle: string; ti
           <span className="type-band leading-none" style={{ fontSize: b.font }}>
             {b.label}
           </span>
-          <span className="type-band text-[16px] font-bold" style={{ opacity: b.print }}>
-            {PRINT}
-          </span>
+          <span className="type-band band-print text-[16px] font-bold" style={{ opacity: b.print }} data-print={PRINT} />
         </div>
       ))}
       <div className="absolute left-[64%] top-[84px] z-[3] h-[204px] w-[150px] rotate-[8deg] rounded-[24px] bg-white pt-10 text-center text-ink shadow-[0_28px_50px_rgba(0,0,0,0.5)]">

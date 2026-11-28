@@ -72,7 +72,7 @@ export function HostHomeScreen() {
           <ErrorNote {...explainError(error)} onRetry={() => location.reload()} />
         </div>
       ) : !mine ? (
-        <div className="mx-4 mt-5 flex flex-col gap-3" aria-busy="true" aria-label="Loading your events">
+        <div className="mx-4 mt-5 flex flex-col gap-3" role="status" aria-busy="true" aria-label="Loading your events">
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
         </div>

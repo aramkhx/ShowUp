@@ -104,11 +104,10 @@ export function Wristband({
       </span>
       <span
         aria-hidden="true"
-        className="type-band min-w-0 flex-1 overflow-hidden whitespace-nowrap leading-none"
+        className="type-band band-print min-w-0 flex-1 overflow-hidden whitespace-nowrap leading-none"
         style={{ fontSize: Math.max(11, height * 0.23), fontWeight: 700, opacity: tier === "new" ? 0.4 : 0.55 }}
-      >
-        {Array.from({ length: 16 }, () => print).join(" ")}
-      </span>
+        data-print={Array.from({ length: 16 }, () => print).join(" ")}
+      />
       {trailing}
     </div>
   );

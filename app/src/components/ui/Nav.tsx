@@ -104,7 +104,8 @@ export function WebNav({ onDark = false }: { onDark?: boolean }) {
         onDark={onDark}
         right={
           me ? (
-            <Link href="/profile" aria-label={`Your profile, band ${me.tier}`} className="flex items-center gap-2.5 no-underline">
+            <Link href="/profile" className="flex items-center gap-2.5 no-underline">
+              <span className="sr-only">Your profile, band</span>
               <BandChip tier={me.tier} size="sm" />
               <Avatar name={me.name ?? me.wallet} seed={me.wallet} size={40} />
             </Link>
