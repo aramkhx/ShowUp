@@ -28,41 +28,48 @@ export const useMe = () => useContext(Ctx);
 export function MeProvider({ children }: { children: ReactNode }) {
   const { publicKey } = useWallet();
   const { connection } = useConnection();
-  const [me, setMe] = useState<Me | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState<Me | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (!publicKey) {
-      setMe(null);
-      return;
-    }
-    setLoading(true);
-    try {
-      const ata = getAssociatedTokenAddressSync(env.usdcMint, publicKey);
-      const [profile, name, lamports, bal] = await Promise.all([
-        fetchProfile(publicKey).catch(() => null),
-        fetchDisplayName(publicKey.toBase58()).catch(() => null),
-        connection.getBalance(publicKey).catch(() => 0),
-        connection.getTokenAccountBalance(ata).catch(() => null),
-      ]);
-      const record = profile ? { attended: profile.attended, noShows: profile.noShows } : null;
-      setMe({
-        wallet: publicKey.toBase58(),
-        record,
-        tier: tierFor(record),
-        name,
-        usdc: bal ? BigInt(bal.value.amount) : 0n,
-        lamports: BigInt(lamports),
-        hasUsdcAccount: Boolean(bal),
-      });
-    } finally {
-      setLoading(false);
-    }
+  const load = useCallback(async (): Promise<Me | null> => {
+    if (!publicKey) return null;
+    const ata = getAssociatedTokenAddressSync(env.usdcMint, publicKey);
+    const [profile, name, lamports, bal] = await Promise.all([
+      fetchProfile(publicKey).catch(() => null),
+      fetchDisplayName(publicKey.toBase58()).catch(() => null),
+      connection.getBalance(publicKey).catch(() => 0),
+      connection.getTokenAccountBalance(ata).catch(() => null),
+    ]);
+    const record = profile ? { attended: profile.attended, noShows: profile.noShows } : null;
+    return {
+      wallet: publicKey.toBase58(),
+      record,
+      tier: tierFor(record),
+      name,
+      usdc: bal ? BigInt(bal.value.amount) : 0n,
+      lamports: BigInt(lamports),
+      hasUsdcAccount: Boolean(bal),
+    };
   }, [publicKey, connection]);
 
+  // Load whenever the wallet changes; state is only set from the async result.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    load().then((m) => {
+      if (!cancelled) setLoaded(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
+  const refresh = useCallback(async () => {
+    setLoaded(await load());
+  }, [load]);
+
+  // Data for another (or no) wallet is never shown: derive instead of resetting state.
+  const current = publicKey?.toBase58() ?? null;
+  const me = loaded && loaded.wallet === current ? loaded : null;
+  const loading = current !== null && me === null;
 
   const value = useMemo(() => ({ me, loading, refresh }), [me, loading, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
