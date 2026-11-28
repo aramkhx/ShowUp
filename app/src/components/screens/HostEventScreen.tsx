@@ -171,6 +171,10 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
     } catch (e) {
       setRun({ kind: "error", error: e instanceof TxError ? e.explained : explainError(e) });
       void reload();
+    } finally {
+      // Record results for history (survives close_event). Idempotent, so a partial
+      // settle indexes what landed and the next run fills in the rest.
+      void fetch(`/api/index/${pda.toBase58()}`, { method: "POST" }).catch(() => {});
     }
   }
 
