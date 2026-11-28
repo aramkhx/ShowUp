@@ -2,6 +2,6 @@
   "name": "showup",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@10.0.0",
+  "packageManager": "pnpm@10.28.0",
   "scripts": {}
 }

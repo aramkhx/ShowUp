@@ -30,3 +30,7 @@ docs/BRIEF.md
 
 # Local validator addresses change on every reset
 program/deployments/localnet.json
+
+# Agent instruction files that Next.js dev writes into the app
+app/AGENTS.md
+app/CLAUDE.md
