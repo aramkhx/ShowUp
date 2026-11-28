@@ -1,9 +1,8 @@
 "use client";
-// "/": Welcome on phones when signed out (and no wallet is about to auto-connect);
-// Explore otherwise. Browser layouts (step 10) add the web hero.
+// "/": Explore. Signed out (and no wallet about to auto-connect), phone widths land on the
+// hero first; browser widths always show it.
 import { useWallet } from "@solana/wallet-adapter-react";
 import { Explore } from "@/components/screens/Explore";
-import { Welcome } from "@/components/screens/Welcome";
 import { usePlatform, useRememberedWallet } from "@/lib/hooks/useClient";
 
 export function Home() {
@@ -12,6 +11,5 @@ export function Home() {
   const remembered = useRememberedWallet();
   if (platform === null) return <Explore />; // server render + hydration
   const signedOut = !connected && !connecting && !remembered;
-  if (platform !== "desktop" && signedOut) return <Welcome />;
-  return <Explore />;
+  return <Explore heroOnPhone={signedOut} />;
 }

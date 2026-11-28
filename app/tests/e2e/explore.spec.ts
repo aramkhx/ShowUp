@@ -3,12 +3,15 @@ import { anUpcomingEventPda } from "./helpers";
 
 // Reads the live devnet demo events (pnpm seed-demo).
 
-test("phone, signed out: welcome screen", async ({ page, isMobile }) => {
+test("phone, signed out: lands on the hero", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone only");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Say you'll come/ })).toBeVisible();
-  await expect(page.getByRole("list", { name: "How it works" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Connect wallet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Find an event" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Host an event" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Filter events" })).toBeVisible();
 });
 
 test("explore in a browser: hero, event grid and filters", async ({ page, isMobile }) => {

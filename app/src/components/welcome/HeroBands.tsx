@@ -12,7 +12,9 @@ const BANDS = [
 
 export function HeroBands({ ticketTitle, ticketDate }: { ticketTitle: string; ticketDate: string }) {
   return (
-    <div aria-hidden="true" className="relative h-[440px] min-w-0 flex-[1_1_460px]">
+    <div aria-hidden="true" className="relative h-[300px] min-w-0 flex-[1_1_460px] web:h-[440px]">
+      {/* Phones: the same art at 68%, so it fits under the headline. */}
+      <div className="absolute inset-0 origin-top-left scale-[0.68] web:scale-100">
       {BANDS.map((b) => (
         <div
           key={b.label}
@@ -42,6 +44,7 @@ export function HeroBands({ ticketTitle, ticketDate }: { ticketTitle: string; ti
         </div>
         <div className="mt-4 truncate px-2 text-[15px] font-extrabold">{ticketTitle}</div>
         <div className="mt-0.5 text-[13px] text-quiet">{ticketDate}</div>
+      </div>
       </div>
     </div>
   );

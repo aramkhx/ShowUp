@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BandChip } from "@/components/ui/Band";
 import { Avatar, EmptyState, ErrorNote, GoingDots, Skeleton } from "@/components/ui/Bits";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { FloatingNav, WebNav } from "@/components/ui/Nav";
 import { HeroBands } from "@/components/welcome/HeroBands";
@@ -23,9 +24,13 @@ function firstName(name: string | null): string | null {
   return name ? name.trim().split(/\s+/)[0] : null;
 }
 
-export function Explore() {
+/**
+ * `heroOnPhone`: signed-out phones land on the hero too (it carries the logo and Connect
+ * wallet). Browsers always show it; signed-in phones go straight to the events.
+ */
+export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
   const { me } = useMe();
-  useEdgeColors({ phone: "#EEF0F5", web: "#0F0E2A" }); // the browser hero is Night
+  useEdgeColors({ phone: heroOnPhone ? "#0F0E2A" : "#EEF0F5", web: "#0F0E2A" }); // the hero is Night
   const flow = useConnectFlow();
   const [events, setEvents] = useState<EventView[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -73,7 +78,8 @@ export function Explore() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-[430px] pb-32 web:max-w-none web:pb-0">
-      <WebHero featured={events?.[0] ?? null} />
+      <WebHero featured={events?.[0] ?? null} onPhone={heroOnPhone} onConnect={flow.open} />
+      {heroOnPhone ? null : (
       <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
         <Logo size={28} />
         {me ? (
@@ -88,6 +94,7 @@ export function Explore() {
           </Button>
         )}
       </header>
+      )}
 
       <section id="events" className="web:mx-auto web:max-w-[1200px] web:px-8 web:pt-16">
       <div className="web:flex web:flex-wrap web:items-end web:justify-between web:gap-4">
@@ -180,7 +187,7 @@ export function Explore() {
         </>
       )}
       </section>
-      <HowItWorks />
+      <HowItWorks onPhone={heroOnPhone} />
       <FloatingNav />
     </div>
   );
@@ -249,28 +256,34 @@ function Row({ e, price, signedIn, last }: { e: EventView; price: bigint; signed
 
 
 /** web-explore.png: dark hero with the top nav, headline, two calls to action and the bands. */
-function WebHero({ featured }: { featured: EventView | null }) {
+function WebHero({ featured, onPhone, onConnect }: { featured: EventView | null; onPhone: boolean; onConnect: () => void }) {
   return (
-    <header className="relative hidden overflow-clip bg-night text-white web:block">
+    <header className={`relative overflow-clip bg-night text-white web:block ${onPhone ? "block" : "hidden"}`}>
       <WebNav onDark />
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-8 pb-[88px] pt-12">
+      <div className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
+        <Logo size={28} onDark />
+        <Button size="sm" variant="light" icon={<Icon name="wallet" size={18} />} onClick={onConnect}>
+          Connect wallet
+        </Button>
+      </div>
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-2 px-5 pb-6 pt-6 web:gap-10 web:px-8 web:pb-[88px] web:pt-12">
         <div className="relative z-[2] min-w-0 flex-[1_1_460px]">
           <h2 className="type-band m-0 text-[clamp(56px,7.2vw,88px)] leading-[0.9] tracking-[0.5px]">
             Say you&apos;ll come.
             <br />
             Then come.
           </h2>
-          <p className="m-0 mt-6 max-w-[470px] text-[19px] leading-[1.5] text-[#DAD9F2]">
+          <p className="m-0 mt-5 max-w-[470px] text-[17px] leading-[1.5] text-[#DAD9F2] web:mt-6 web:text-[19px]">
             Free events lose a third of the people who RSVP. On ShowUp, you lock a small USDC deposit when you say yes. Show up and you get it all back, plus a
             share from the people who didn&apos;t.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#events" className="flex h-[58px] items-center rounded-[19px] bg-white px-7 text-[17px] font-[750] text-ink no-underline">
+          <div className="mt-7 flex flex-wrap gap-3 web:mt-8">
+            <a href="#events" className="flex h-[58px] flex-1 items-center justify-center whitespace-nowrap rounded-[19px] bg-white px-4 text-[17px] font-[750] text-ink no-underline web:flex-none web:px-7">
               Find an event
             </a>
             <Link
               href="/host/new"
-              className="flex h-[58px] items-center rounded-[19px] px-[26px] text-[17px] font-[650] text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35)]"
+              className="flex h-[58px] flex-1 items-center justify-center whitespace-nowrap rounded-[19px] px-4 text-[17px] font-[650] text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.35)] web:flex-none web:px-[26px]"
             >
               Host an event
             </Link>
@@ -331,13 +344,13 @@ const STEPS = [
 ];
 
 /** web-explore.png: "How ShowUp works" and the footer (browser only). */
-function HowItWorks() {
+function HowItWorks({ onPhone }: { onPhone: boolean }) {
   return (
-    <div className="mx-auto hidden max-w-[1200px] px-8 pb-12 pt-20 web:block">
-      <h2 className="type-display m-0 text-[44px] leading-[1.05] tracking-[-0.8px]" style={{ fontStretch: "118%" }}>
+    <div className={`mx-auto max-w-[1200px] px-4 pb-6 pt-12 web:block web:px-8 web:pb-12 web:pt-20 ${onPhone ? "block" : "hidden"}`}>
+      <h2 className="type-display m-0 px-1 text-[28px] leading-[1.05] tracking-[-0.5px] web:px-0 web:text-[44px] web:tracking-[-0.8px]" style={{ fontStretch: "118%" }}>
         How ShowUp works
       </h2>
-      <ol className="m-0 mt-7 grid list-none grid-cols-3 gap-5 p-0">
+      <ol aria-label="How it works" className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 web:mt-7 web:grid-cols-3 web:gap-5">
         {STEPS.map((s) => (
           <li key={s.n} className="rounded-[26px] bg-white px-[26px] pb-7 pt-[26px]">
             <span className="flex size-10 items-center justify-center rounded-full text-[15px] font-extrabold" style={s.style}>
@@ -350,7 +363,7 @@ function HowItWorks() {
           </li>
         ))}
       </ol>
-      <footer className="mt-24 flex flex-wrap items-center justify-between gap-4">
+      <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 px-1 web:mt-24 web:px-0">
         <Logo size={26} />
         <p className="m-0 text-[14px] text-quiet">Deposits in USDC on Solana. Hosts never hold your money.</p>
       </footer>
