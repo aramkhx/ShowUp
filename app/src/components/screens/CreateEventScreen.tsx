@@ -27,7 +27,8 @@ type Photo = { file: File; url: string } | { sourceUrl: string; url: string };
 type Stage = "idle" | "creating" | "uploading" | "saving";
 
 const CHIP_LABEL: { [c in CopiedField]: string } = { name: "Name", date: "Date", place: "Place", about: "About", cover: "Cover" };
-const INPUT = "h-[52px] w-full min-w-0 rounded-[14px] border-0 bg-white px-3.5 text-[16px] text-ink outline-none focus:shadow-[0_0_0_2px_#3A2BFF]";
+const INPUT =
+  "h-[52px] w-full min-w-0 rounded-[14px] border-0 bg-white px-3.5 text-[16px] text-ink outline-none focus:shadow-[0_0_0_2px_#3A2BFF] web:shadow-[inset_0_0_0_1.5px_var(--color-line)] web:focus:shadow-[0_0_0_2px_#3A2BFF]";
 const LABEL = "mb-1.5 block text-[14px] font-[650]";
 const TIERS: Tier[] = ["trusted", "reliable", "new", "flaky"];
 
@@ -184,11 +185,13 @@ export function CreateEventScreen() {
 
   return (
     <Page>
+      <div className="web:mt-6 web:grid web:grid-cols-[minmax(0,1fr)_400px] web:items-start web:gap-10">
+      <div className="web:flex web:flex-col web:gap-5">
       <LumaCard onImported={applyImport} />
 
-      <section className="mx-4 mt-5" aria-labelledby="banner-label">
+      <section className="mx-4 mt-5 web:mx-0 web:mt-0 web:rounded-[28px] web:bg-white web:p-[26px]" aria-labelledby="banner-label">
         <div className="flex items-baseline justify-between px-0.5">
-          <h2 id="banner-label" className="m-0 text-[15px] font-bold">
+          <h2 id="banner-label" className="m-0 text-[15px] font-bold web:text-[19px] web:font-extrabold">
             Banner
           </h2>
           <div className="text-[13px] text-quiet">Your event page and Explore</div>
@@ -240,7 +243,8 @@ export function CreateEventScreen() {
         ) : null}
       </section>
 
-      <section className="mx-4 mt-5 flex flex-col gap-3.5" aria-label="Details">
+      <section className="mx-4 mt-5 flex flex-col gap-3.5 web:mx-0 web:mt-0 web:rounded-[28px] web:bg-white web:p-[26px]" aria-label="Details">
+        <h2 className="m-0 hidden text-[19px] font-extrabold web:block">Details</h2>
         <Field label="Event name" id="ev-name" error={err.title}>
           <input id="ev-name" className={INPUT} value={form.title} maxLength={80} onChange={(e) => set("title", e.target.value)} />
         </Field>
@@ -262,7 +266,7 @@ export function CreateEventScreen() {
         <Field label="About (optional)" id="ev-about">
           <textarea id="ev-about" rows={3} className={`${INPUT} h-auto py-3`} value={form.description} maxLength={4000} onChange={(e) => set("description", e.target.value)} />
         </Field>
-        <div className="flex h-14 items-center justify-between rounded-[14px] bg-white pl-3.5 pr-2">
+        <div className="flex h-14 items-center justify-between rounded-[14px] bg-white pl-3.5 pr-2 web:shadow-[inset_0_0_0_1.5px_var(--color-line)]">
           <label htmlFor="ev-spots" className="text-[15px] font-[650]">
             Spots
           </label>
@@ -281,7 +285,7 @@ export function CreateEventScreen() {
         {err.capacity ? <FieldError text={err.capacity} /> : null}
       </section>
 
-      <section className="mx-4 mt-5 rounded-[24px] bg-white p-[18px]" aria-label="Deposit">
+      <section className="mx-4 mt-5 rounded-[24px] bg-white p-[18px] web:mx-0 web:mt-0 web:rounded-[28px] web:p-[26px]" aria-label="Deposit">
         <label htmlFor="ev-deposit" className="block text-[15px] font-bold">
           Deposit
         </label>
@@ -309,7 +313,7 @@ export function CreateEventScreen() {
         </ul>
       </section>
 
-      <section className="mx-4 mt-5">
+      <section className="mx-4 mt-5 web:mx-0 web:mt-0 web:rounded-[28px] web:bg-white web:p-[26px]">
         <label htmlFor="ev-cancel" className={LABEL}>
           Free cancellation until
         </label>
@@ -333,7 +337,7 @@ export function CreateEventScreen() {
       </section>
 
       {eligible !== null ? (
-        <div className="mx-4 mt-5 flex items-start gap-3 rounded-[20px] bg-[#E6E4FF] p-4">
+        <div className="mx-4 mt-5 flex items-start gap-3 rounded-[20px] bg-[#E6E4FF] p-4 web:hidden">
           <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-signal text-white">
             <Icon name="check" size={14} strokeWidth={3} />
           </span>
@@ -348,16 +352,74 @@ export function CreateEventScreen() {
       ) : null}
 
       {submitError ? (
-        <div className="mx-4 mt-5">
+        <div className="mx-4 mt-5 web:hidden">
           <ErrorNote title={submitError.title} action={submitError.action} />
         </div>
       ) : null}
 
-      <div className="mx-4 mt-6">
+      <div className="mx-4 mt-6 web:hidden">
         <Button block pending={pending} pendingLabel={pendingLabel} onClick={() => void submit()}>
           Create event
         </Button>
         <p className="m-0 mt-3 text-center text-[13.5px] text-quiet">You never receive deposits. They stay in the event&apos;s vault.</p>
+      </div>
+      </div>
+
+      <aside className="sticky top-6 hidden web:block" aria-label="Preview and create">
+        <div className="text-[14px] font-[650] text-quiet">How it looks in Explore</div>
+        <div className="mt-2.5 rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5">
+          <Banner
+            color={choice.kind === "poster" ? choice.color : "blue"}
+            day={day}
+            photoUrl={choice.kind === "photo" ? (photo?.url ?? null) : null}
+            focusY={focusY}
+            numeralSize={220}
+            numeralTop={-36}
+            stripeTop="40px"
+            stripeHeight={22}
+            className="h-[180px] rounded-[18px]"
+          />
+          <div className="flex flex-col gap-1 px-2 pt-3.5">
+            <div className="text-[14px] font-semibold text-signal">{s ? fmtDayTime(s.startTs) : "Pick a date"}</div>
+            <div className="truncate text-[21px] font-extrabold leading-[1.15]" style={{ fontStretch: "112%" }}>
+              {title || "Your event"}
+            </div>
+            <div className="truncate text-[14px] text-quiet">{form.place || "Where it is"}</div>
+            <div className="mt-2 flex items-center justify-between gap-2 pt-1.5">
+              <span className="money flex h-[30px] items-center rounded-[15px] bg-ground px-3 text-[14px] font-bold">From {formatUsdc(tierDeposit(base, "trusted"))} USDC</span>
+              <span className="text-[14px] text-quiet">{form.capacity} spots</span>
+            </div>
+          </div>
+        </div>
+        <ul className="m-0 mt-4 flex list-none flex-col gap-3 rounded-[24px] bg-[#E6E4FF] p-5 text-[15px] leading-[1.4]">
+          {[
+            eligible === null
+              ? "Checking whether this event counts toward bands…"
+              : eligible
+                ? "You're a verified host, so this event builds attendees' bands."
+                : hostInfo?.verified
+                  ? `Deposits under ${formatUsdc(hostInfo.minRep)} USDC don't change anyone's band.`
+                  : "Only events from verified hosts change bands. Yours works the same in every other way.",
+            "Deposits stay in the event's vault. You never receive them.",
+            "Your door scanner gets its own key, so check-in has no wallet pop-ups.",
+          ].map((t) => (
+            <li key={t} className="flex items-start gap-3">
+              <span className="mt-0.5 shrink-0 text-signal">
+                <Icon name="check" size={18} strokeWidth={2.6} />
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        {submitError ? (
+          <div className="mt-4">
+            <ErrorNote title={submitError.title} action={submitError.action} />
+          </div>
+        ) : null}
+        <Button block className="mt-4" pending={pending} pendingLabel={pendingLabel} onClick={() => void submit()}>
+          Create event
+        </Button>
+      </aside>
       </div>
     </Page>
   );
@@ -365,12 +427,12 @@ export function CreateEventScreen() {
 
 function Page({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto min-h-dvh max-w-[430px] pb-16">
-      <div className="flex h-14 items-center gap-1 px-2">
-        <Link href="/host" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-ink">
+    <main className="mx-auto min-h-dvh max-w-[430px] pb-16 web:max-w-[1200px] web:px-8">
+      <div className="flex h-14 items-center gap-1 px-2 web:h-auto web:px-0 web:pt-4">
+        <Link href="/host" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-ink web:hidden">
           <Icon name="close" />
         </Link>
-        <h1 className="type-display m-0 text-[20px]" style={{ fontStretch: "115%" }}>
+        <h1 className="type-display m-0 text-[20px] web:text-[52px] web:leading-none web:tracking-[-1px]" style={{ fontStretch: "115%" }}>
           New event
         </h1>
       </div>
@@ -403,14 +465,14 @@ function LumaCard({ onImported }: { onImported: (r: LumaImport) => void }) {
   }
 
   return (
-    <section className="relative mx-4 mt-2 overflow-hidden rounded-[26px] bg-ink p-5 text-white" aria-label="Import from Luma">
+    <section className="relative mx-4 mt-2 overflow-hidden rounded-[26px] bg-ink p-5 text-white web:mx-0 web:mt-0 web:rounded-[28px] web:p-7" aria-label="Import from Luma">
       <div aria-hidden="true" className="type-band absolute -right-[70px] -top-1 flex h-[22px] w-40 rotate-[-24deg] items-center rounded-[11px] bg-band-reliable pl-[22px] text-[12px] text-ink">
         ShowUp
       </div>
       <div aria-hidden="true" className="absolute -right-16 top-[26px] h-[22px] w-[120px] rotate-[-24deg] rounded-[11px] bg-band-trusted" />
-      <div className="relative max-w-[230px]">
+      <div className="relative max-w-[230px] web:max-w-[420px]">
         <div className="text-[13.5px] font-[650] text-band-trusted">Already on Luma?</div>
-        <label htmlFor="luma-url" className="type-display mt-1 block text-[22px] leading-[1.08]" style={{ fontStretch: "115%" }}>
+        <label htmlFor="luma-url" className="type-display mt-1 block text-[22px] leading-[1.08] web:text-[30px]" style={{ fontStretch: "115%" }}>
           Bring your event over in one paste
         </label>
       </div>
