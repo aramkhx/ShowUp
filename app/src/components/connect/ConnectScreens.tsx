@@ -5,6 +5,7 @@ import { saveDisplayName, saveNameError } from "@/lib/profile";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useState, type ReactNode } from "react";
 import { ErrorNote, WalletTile } from "@/components/ui/Bits";
+import { QrCode } from "@/components/ui/QrCode";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -54,8 +55,10 @@ function PickSheet({ open }: { open: boolean }) {
   const others = options.filter((o) => o.kind !== "seeker");
 
   return (
-    <Sheet open={open} onClose={flow.close} titleId="wallet-title" closeButton>
-      <div className="mt-[18px]">
+    <Sheet open={open} onClose={flow.close} titleId="wallet-title" closeButton wide bodyClassName="web:p-0">
+      <div className="web:grid web:grid-cols-[minmax(0,1fr)_390px]">
+      <div className="web:px-10 web:pb-10 web:pt-11">
+      <div className="mt-[18px] web:mt-0">
         <Title id="wallet-title" padRight>
           Connect your wallet
         </Title>
@@ -86,7 +89,10 @@ function PickSheet({ open }: { open: boolean }) {
       {others.length ? (
         <>
           {seeker ? <div className="mt-[22px] text-[13.5px] font-bold text-quiet">Or use</div> : null}
-          <ul className={`m-0 flex list-none flex-col gap-2.5 p-0 ${seeker ? "mt-2.5" : "mt-[22px]"}`}>
+          {!seeker && others.some((o) => o.kind === "browser") ? (
+            <div className="mt-8 hidden text-[14px] font-bold text-quiet web:block">Found in this browser</div>
+          ) : null}
+          <ul className={`m-0 flex list-none flex-col gap-2.5 p-0 ${seeker ? "mt-2.5" : "mt-[22px] web:mt-2.5"}`}>
             {others.map((o) => (
               <li key={o.walletName}>
                 <OptionRow option={o} onPick={() => flow.pick(o)} />
@@ -96,12 +102,47 @@ function PickSheet({ open }: { open: boolean }) {
         </>
       ) : null}
 
-      <div className="mt-6 flex justify-center">
+      <div className="mt-6 flex justify-center web:hidden">
         <button type="button" onClick={flow.noWallet} className="h-11 text-[15px] font-[650] text-ink">
           I don&apos;t have a wallet yet
         </button>
       </div>
+      <p className="m-0 mt-6 hidden text-[14px] leading-[1.5] text-quiet web:block">Using another Solana wallet? Install its browser extension and it shows up here.</p>
+      </div>
+      {open ? <PhonePanel /> : null}
+      </div>
     </Sheet>
+  );
+}
+
+/** web-connect-wallet right panel: open ShowUp on a phone, or get a wallet. */
+function PhonePanel() {
+  const url = typeof window === "undefined" ? "" : window.location.href;
+  return (
+    <div className="relative hidden overflow-hidden bg-night px-9 pb-28 pt-12 text-white web:block">
+      <h3 className="type-display m-0 text-[24px]" style={{ fontStretch: "115%" }}>
+        On your phone?
+      </h3>
+      <p className="m-0 mt-2 text-[15px] leading-[1.45] text-[#D6D5EA]">Scan to open ShowUp on your phone, then connect your wallet app there.</p>
+      <div className="mt-6 inline-block rounded-[20px] bg-white p-3.5" data-testid="phone-qr">
+        <QrCode value={url} size={144} label="QR code for this page" />
+      </div>
+      <div className="mt-7 border-t border-white/15 pt-6">
+        <div className="text-[16px] font-bold">No wallet yet?</div>
+        <p className="m-0 mt-1 text-[14px] text-[#D6D5EA]">Phantom and Solflare are free.</p>
+        <div className="mt-3 flex gap-5">
+          {WALLET_APPS.map((w) => (
+            <a key={w.id} href={w.get} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-[15px] font-bold text-white underline">
+              Get {w.name}
+              <Icon name="external" size={15} />
+              <span className="sr-only">(opens a new tab)</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div aria-hidden="true" className="absolute -left-10 -right-10 bottom-9 h-8 rotate-[-6deg] bg-band-reliable" />
+      <div aria-hidden="true" className="absolute -bottom-5 -left-10 -right-10 h-12 rotate-[-6deg] bg-band-trusted" />
+    </div>
   );
 }
 

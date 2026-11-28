@@ -15,6 +15,7 @@ export function Sheet({
   handle = true,
   wide = false,
   className = "",
+  bodyClassName = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -27,6 +28,8 @@ export function Sheet({
   /** Wider window on browser (e.g. the two-panel connect window). */
   wide?: boolean;
   className?: string;
+  /** Extra classes for the padded body (e.g. `web:p-0` for edge-to-edge panels). */
+  bodyClassName?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const fallbackId = useId();
@@ -62,7 +65,7 @@ export function Sheet({
       ].join(" ")}
     >
       {open ? (
-        <div className="relative px-[22px] pb-[22px] pt-3">
+        <div className={`relative px-[22px] pb-[22px] pt-3 ${bodyClassName}`}>
           {handle ? <div aria-hidden="true" className="mx-auto h-[5px] w-10 rounded-[3px] bg-[#D5D6E2] min-[760px]:hidden" /> : null}
           {title ? (
             <h2 id={fallbackId} className="sr-only">
@@ -74,7 +77,7 @@ export function Sheet({
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="absolute right-3.5 top-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-ground text-ink"
+              className={`absolute right-3.5 top-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-ground text-ink ${wide ? "web:right-4 web:top-4 web:bg-white/12 web:text-white" : ""}`}
             >
               <Icon name="close" />
             </button>
