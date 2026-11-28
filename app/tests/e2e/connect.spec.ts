@@ -72,6 +72,12 @@ test.describe("desktop", () => {
     await expect(openDialog(page).getByRole("heading", { name: "Get a Solana wallet" })).toBeVisible();
     await expect(openDialog(page).getByRole("link", { name: /Phantom/ })).toHaveAttribute("href", "https://phantom.com/download");
     await expect(openDialog(page).getByRole("link", { name: /Solflare/ })).toHaveAttribute("href", "https://solflare.com/download");
+    // Not installed, so no Wallet Standard icon: official app icons from public/wallets.
+    for (const src of ["/wallets/phantom.svg", "/wallets/solflare.svg"]) {
+      const img = openDialog(page).locator(`img[src="${src}"]`);
+      await expect(img).toBeVisible();
+      expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth > 0)).toBe(true);
+    }
   });
 
   test("a single wallet connects straight away without the list", async ({ page }) => {

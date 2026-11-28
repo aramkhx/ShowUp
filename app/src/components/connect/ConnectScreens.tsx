@@ -195,9 +195,11 @@ function ErrorSheet({ open }: { open: boolean }) {
   );
 }
 
+// Official app icons (public/wallets/SOURCES.md): these wallets aren't installed here,
+// so there is no Wallet Standard icon to read.
 const WALLET_APPS = [
-  { id: "phantom" as const, name: "Phantom", get: "https://phantom.com/download" },
-  { id: "solflare" as const, name: "Solflare", get: "https://solflare.com/download" },
+  { id: "phantom" as const, name: "Phantom", icon: "/wallets/phantom.svg", get: "https://phantom.com/download" },
+  { id: "solflare" as const, name: "Solflare", icon: "/wallets/solflare.svg", get: "https://solflare.com/download" },
 ];
 
 /** no-wallet: no wallet can connect from this browser. "Open" opens this page in the wallet app. */
@@ -245,7 +247,8 @@ function NoWalletSheet({ open }: { open: boolean }) {
       </ol>
       <ul className="m-0 mt-5 flex list-none flex-col gap-2.5 p-0">
         {WALLET_APPS.map((w) => (
-          <li key={w.id} className="flex min-h-16 items-center gap-3.5 rounded-[20px] bg-ground py-2.5 pl-4 pr-2.5">
+          <li key={w.id} className="flex min-h-16 items-center gap-3.5 rounded-[20px] bg-ground py-2.5 pl-3 pr-2.5">
+            <WalletTile icon={w.icon} />
             <span className="flex-1 text-[17px] font-bold">{w.name}</span>
             <a
               href={desktop ? w.get : walletBrowseLink(w.id, here, origin)}
