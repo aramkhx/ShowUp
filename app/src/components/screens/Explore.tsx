@@ -248,7 +248,7 @@ function Row({ e, price, signedIn, last }: { e: EventView; price: bigint; signed
 /** web-explore.png: dark hero with the top nav, headline, two calls to action and the bands. */
 function WebHero({ featured }: { featured: EventView | null }) {
   return (
-    <header className="relative hidden overflow-hidden bg-night text-white web:block">
+    <header className="relative hidden overflow-clip bg-night text-white web:block">
       <WebNav onDark />
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-10 px-8 pb-[88px] pt-12">
         <div className="relative z-[2] min-w-0 flex-[1_1_460px]">
