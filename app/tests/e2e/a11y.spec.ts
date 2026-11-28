@@ -61,12 +61,13 @@ test("accessibility: axe and touch targets on every route, signed in", async ({ 
 });
 
 test("sheets: focus stays inside, Esc closes, focus goes back", async ({ page }) => {
+  test.setTimeout(120_000); // the event page reads devnet, which is slow when rate-limited
   await page.goto(`/e/${await anUpcomingEventPda()}`);
   // Hide the dev wallet so the connect sheet opens (no wallet: the no-wallet sheet).
   await page.evaluate(() => localStorage.setItem("showup:devWallet:mode", "hidden"));
   await page.reload();
   const opener = page.getByRole("button", { name: "Connect wallet to RSVP" }).filter({ visible: true });
-  await opener.click();
+  await opener.click({ timeout: 60_000 });
   const dialog = page.locator("dialog[open]");
   await expect(dialog).toBeVisible();
   for (let i = 0; i < 12; i++) {

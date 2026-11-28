@@ -1,6 +1,7 @@
 "use client";
 // host-dashboard.png: "<a> of <r> came", the settle card (vault split, 4-step timeline,
 // "Settle everyone"), and the door scanner entry. Counts stay live over a websocket.
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { BandChip } from "@/components/ui/Band";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { FloatingNav } from "@/components/ui/Nav";
-import { Banner, PosterThumb } from "@/components/ui/Poster";
+import { Banner, POSTER, PosterThumb } from "@/components/ui/Poster";
 import { loadEvent, posterOf, titleOf, type EventView } from "@/lib/data/events";
 import { dayOfMonth, fmtDay, fmtDayTime, fmtTime, nowSec } from "@/lib/format";
 import { loadPeople, nameOf, type Person } from "@/lib/host/people";
@@ -73,6 +74,11 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
   }, [pdaText]);
 
   const [data, setData] = useState<Loaded | null | undefined>(undefined);
+  // Phones: the banner is the top edge.
+  useEdgeColors({
+    phone: data ? (data.event.details?.banner_url ? "#0F0E2A" : POSTER[posterOf(data.event)].bg) : "#EEF0F5",
+    web: "#EEF0F5",
+  });
   const [loadError, setLoadError] = useState<unknown>(null);
   const [run, setRun] = useState<Run>({ kind: "idle" });
 

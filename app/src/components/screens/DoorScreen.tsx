@@ -3,6 +3,7 @@
 // the code is checked here against the attendee's on-chain ticket key, and check_in is
 // signed by this phone's scanner key (no wallet pop-ups). "Find by name" is the fallback
 // for dead phones. The "<a> of <r> in" pill stays live over a websocket.
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, type Keypair } from "@solana/web3.js";
 import Link from "next/link";
@@ -98,6 +99,8 @@ export function DoorScreen({ pda: pdaText }: { pda: string }) {
   }, [pda, live.version]);
 
   const ready = Boolean(chain && setup?.scanner && chain.scannerKey.equals(setup.scanner.publicKey) && setup.lamports >= SCANNER_MIN_LAMPORTS);
+  // Night screen; the scan view ends in the white result panel; "by name" is Ground.
+  useEdgeColors(view === "names" ? "#EEF0F5" : "#0F0E2A", view === "names" ? "#EEF0F5" : ready ? "#FFFFFF" : "#0F0E2A");
 
   const checkIn = useCallback(
     async (attendee: string): Promise<Result> => {

@@ -92,6 +92,9 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
+    /* Paints the page; the canvas past the edges (overscroll bounce) gets each screen's
+       edge colours from useEdgeColors. */
+    min-height: 100dvh;
     background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-sans);

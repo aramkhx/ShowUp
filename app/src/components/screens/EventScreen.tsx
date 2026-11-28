@@ -1,6 +1,7 @@
 "use client";
 // event.png / event-photo.png: banner (poster or photo), date and place, deposit card with
 // tier and three outcomes, RSVP button. Opens Confirm RSVP or Not enough USDC.
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
@@ -53,6 +54,8 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
   }, [pdaText]);
 
   const [event, setEvent] = useState<EventView | null | undefined>(undefined);
+  // Phones: the banner is the top edge.
+  useEdgeColors({ phone: event ? (event.details?.banner_url ? "#0F0E2A" : POSTER[posterOf(event)].bg) : "#EEF0F5", web: "#EEF0F5" });
   const live = useEventAccount(pda);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [myReg, setMyReg] = useState<MyReg>("none");

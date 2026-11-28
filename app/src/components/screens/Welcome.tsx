@@ -1,5 +1,6 @@
 "use client";
 // welcome.png: three bands, ticket tag, headline, 3-step strip, single "Connect wallet".
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { WelcomeArt } from "@/components/welcome/WelcomeArt";
 import { Button } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -14,6 +15,7 @@ const STEPS: { icon: IconName; title: string; sub: string; bg: string; fg: strin
 
 export function Welcome() {
   const flow = useConnectFlow();
+  useEdgeColors("#0F0E2A", "#0F0E2A");
   return (
     <main className="relative mx-auto min-h-dvh max-w-[430px] overflow-hidden bg-night text-white">
       <WelcomeArt />

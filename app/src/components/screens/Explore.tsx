@@ -1,5 +1,6 @@
 "use client";
 // explore.png: tier chip, filters, featured poster, list with photo/poster thumbnails, nav.
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BandChip } from "@/components/ui/Band";
@@ -24,6 +25,7 @@ function firstName(name: string | null): string | null {
 
 export function Explore() {
   const { me } = useMe();
+  useEdgeColors({ phone: "#EEF0F5", web: "#0F0E2A" }); // the browser hero is Night
   const flow = useConnectFlow();
   const [events, setEvents] = useState<EventView[] | null>(null);
   const [error, setError] = useState<unknown>(null);

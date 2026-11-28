@@ -1,5 +1,6 @@
 "use client";
 // ticket.png: rotating QR tag on a band, Directions, Add to calendar, Cancel RSVP.
+import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import Link from "next/link";
@@ -66,6 +67,7 @@ export function TicketScreen({ pda: pdaText }: { pda: string }) {
   }, [pdaText]);
 
   const [event, setEvent] = useState<EventView | null | undefined>(undefined);
+  useEdgeColors("#0F0E2A", "#0F0E2A");
   const [reg, setReg] = useState<RegistrationAccount | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [key, setKey] = useState<nacl.SignKeyPair | null>(null);
