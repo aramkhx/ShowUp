@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planSettle, settleSteps, type SettleInput } from "@/lib/host/settle";
+import { planSettle, settleSteps, settleSummary, timeline, type SettleInput } from "@/lib/host/settle";
 
 const NOW = 1_800_000_000;
 const regs = (attended: number, registered: number): SettleInput["regs"] => [
@@ -48,5 +48,39 @@ describe("settleSteps", () => {
     const steps = settleSteps(p);
     expect(steps.map((s) => s.kind)).toEqual(["finalize", "claim", "claim", "claim", "noShow", "noShow", "close"]);
     expect(steps.filter((s) => s.kind === "claim").map((s) => ("attendees" in s ? s.attendees.length : 0))).toEqual([3, 3, 1]);
+  });
+});
+
+describe("settleSummary", () => {
+  const base = { totalDeposits: 186_250_000n, attendedDeposits: 152_500_000n, attendedCount: 39, registeredCount: 48, feeBps: 1000, feeTaken: 0n, distributable: 0n, locked: true };
+
+  it("previews finalize while open: fee only on forfeited deposits", () => {
+    expect(settleSummary({ ...base, status: "open" })).toEqual({ refundAll: false, back: 152_500_000n, bonus: 30_375_000n, fee: 3_375_000n, came: 39, noShows: 9 });
+  });
+
+  it("uses the chain's numbers after finalize", () => {
+    expect(settleSummary({ ...base, status: "finalized", feeTaken: 1n, distributable: 2n })).toMatchObject({ bonus: 2n, fee: 1n });
+  });
+
+  it("refunds everything when cancelled or nobody came", () => {
+    expect(settleSummary({ ...base, status: "cancelled" })).toMatchObject({ refundAll: true, back: 186_250_000n, bonus: 0n, fee: 0n, noShows: 0 });
+    expect(settleSummary({ ...base, status: "open", attendedCount: 0, attendedDeposits: 0n })).toMatchObject({ refundAll: true, back: 186_250_000n, noShows: 48 });
+  });
+
+  it("before check-in closes, nobody in yet is a preview, not a refund", () => {
+    expect(settleSummary({ ...base, status: "open", attendedCount: 0, attendedDeposits: 0n, locked: false })).toMatchObject({ refundAll: false, back: 0n, fee: 18_625_000n });
+  });
+});
+
+describe("timeline", () => {
+  it("nothing done while check-in is open", () => {
+    expect(timeline({ status: "open", checkinClosed: false, regs: regs(1, 1), refundAll: false })).toEqual({ locked: false, paid: false, marked: false });
+  });
+  it("totals locked once check-in closes, even before finalize", () => {
+    expect(timeline({ status: "open", checkinClosed: true, regs: regs(1, 1), refundAll: false })).toMatchObject({ locked: true, paid: false });
+  });
+  it("paid and marked follow what's left on chain", () => {
+    expect(timeline({ status: "finalized", checkinClosed: true, regs: regs(0, 2), refundAll: false })).toEqual({ locked: true, paid: true, marked: false });
+    expect(timeline({ status: "finalized", checkinClosed: true, regs: [], refundAll: false })).toEqual({ locked: true, paid: true, marked: true });
   });
 });

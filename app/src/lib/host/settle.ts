@@ -1,3 +1,5 @@
+import { splitForfeit } from "@/lib/money";
+
 // "Settle everyone": finalize, claim for every attendee, mark every no-show, close.
 // planSettle reads the current chain state and plans only what's left, so an interrupted
 // settle (closed tab, failed batch) is finished by simply running it again.
@@ -40,9 +42,34 @@ export function settleSteps(plan: Extract<SettlePlan, { kind: "run" }>): Step[] 
   return steps;
 }
 
-/** Which of the 4 timeline steps are done (design: host-dashboard.png). */
-export function timeline(input: { status: SettleInput["status"]; checkinClosed: boolean; regsLeft: number; closed: boolean }) {
-  const locked = input.status !== "open" || input.checkinClosed;
-  const resolved = input.status !== "open" && input.regsLeft === 0;
-  return { locked, paid: resolved, marked: resolved, closed: input.closed };
+/** The vault split shown on the settle card. Before finalize it previews what finalize will do. */
+export function settleSummary(e: {
+  status: SettleInput["status"];
+  totalDeposits: bigint;
+  attendedDeposits: bigint;
+  attendedCount: number;
+  registeredCount: number;
+  feeBps: number;
+  feeTaken: bigint;
+  distributable: bigint;
+  /** Check-in has closed. Before that, nobody-in-yet still previews a normal split. */
+  locked: boolean;
+}) {
+  const refundAll = e.status === "cancelled" || (e.attendedCount === 0 && (e.locked || e.status !== "open"));
+  const noShows = e.status === "cancelled" ? 0 : e.registeredCount - e.attendedCount;
+  if (refundAll) return { refundAll, back: e.totalDeposits, bonus: 0n, fee: 0n, came: e.attendedCount, noShows };
+  if (e.status === "finalized") {
+    return { refundAll, back: e.attendedDeposits, bonus: e.distributable, fee: e.feeTaken, came: e.attendedCount, noShows };
+  }
+  const split = splitForfeit(e.totalDeposits, e.attendedDeposits, e.feeBps);
+  return { refundAll, back: e.attendedDeposits, bonus: split.distributable, fee: split.fee, came: e.attendedCount, noShows };
+}
+
+/** The 4 timeline steps (design: host-dashboard.png), each done or not, from chain state. */
+export function timeline(input: { status: SettleInput["status"]; checkinClosed: boolean; regs: SettleInput["regs"]; refundAll: boolean }) {
+  const settling = input.status !== "open";
+  const locked = settling || input.checkinClosed;
+  const paidLeft = input.refundAll ? input.regs.length : input.regs.filter((r) => r.status === "attended").length;
+  const markLeft = input.refundAll ? 0 : input.regs.filter((r) => r.status === "registered").length;
+  return { locked, paid: settling && paidLeft === 0, marked: settling && markLeft === 0 };
 }
