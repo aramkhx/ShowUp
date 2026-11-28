@@ -16,7 +16,8 @@ export type SettleWallet = SendingWallet & {
 
 export type SettleProgress = { done: number; total: number; step: Step | null };
 
-async function stepIxs(step: Step, ctx: { caller: PublicKey; event: PublicKey; host: PublicKey; mint: PublicKey; treasury: PublicKey }) {
+/** Instructions for one settle step. Also used by an attendee claiming their own payout. */
+export async function stepIxs(step: Step, ctx: { caller: PublicKey; event: PublicKey; host: PublicKey; mint: PublicKey; treasury: PublicKey }) {
   const program = getReadonlyProgram();
   const { caller, event, host, mint, treasury } = ctx;
   const vault = vaultPda(event);
