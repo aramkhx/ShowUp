@@ -212,7 +212,7 @@ export function TicketScreen({ pda: pdaText }: { pda: string }) {
           ) : status !== "open" ? (
             <div className="flex h-[220px] w-[220px] flex-col items-center justify-center gap-3 text-center text-[15px]">
               {status === "cancelled" ? "The host cancelled this event. You get a full refund." : "This event has ended."}
-              <ButtonLink href={`/e/${pdaText}`} size="sm">See what happens next</ButtonLink>
+              <ButtonLink href={`/e/${pdaText}/result`} size="sm">See what happens next</ButtonLink>
             </div>
           ) : code ? (
             <QrCode value={code} label={`Rotating check-in code for ${name}`} />

@@ -210,7 +210,7 @@ function Past({ mine }: { mine: MyTickets }) {
               const cancelled = statusOf(t.chain) === "cancelled";
               return (
                 <li key={t.pda.toBase58()}>
-                  <Link href={`/e/${t.pda.toBase58()}`} className="flex items-center justify-between gap-3 border-b border-[#DCDDE7] py-3 text-ink no-underline">
+                  <Link href={`/e/${t.pda.toBase58()}/result`} className="flex items-center justify-between gap-3 border-b border-[#DCDDE7] py-3 text-ink no-underline">
                     <div className="min-w-0">
                       <div className="truncate text-[16px] font-bold">{t.details?.title ?? "Untitled event"}</div>
                       <div className="mt-0.5 text-[14px] text-quiet">
