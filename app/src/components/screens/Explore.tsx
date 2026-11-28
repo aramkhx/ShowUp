@@ -30,7 +30,10 @@ function firstName(name: string | null): string | null {
  */
 export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
   const { me } = useMe();
-  useEdgeColors({ phone: heroOnPhone ? "#0F0E2A" : "#EEF0F5", web: "#0F0E2A" }); // the hero is Night
+  // The hero is Night; behind it too (see useEdgeColors), while the events area paints Ground.
+  useEdgeColors({ phone: heroOnPhone ? "#0F0E2A" : "#EEF0F5", web: "#0F0E2A" }, "#EEF0F5", {
+    page: { phone: heroOnPhone ? "#0F0E2A" : "#EEF0F5", web: "#0F0E2A" },
+  });
   const flow = useConnectFlow();
   const [events, setEvents] = useState<EventView[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -77,8 +80,11 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
   const hi = firstName(me?.name ?? null);
 
   return (
-    <div className="mx-auto min-h-dvh pb-32 web:max-w-none web:pb-0">
+    // The wrapper has no background: behind the hero the body is Night (useEdgeColors above),
+    // and the Ground area starts below the hero, so no light seam can show beside it.
+    <div className="mx-auto flex min-h-dvh flex-col web:max-w-none">
       <WebHero featured={events?.[0] ?? null} onPhone={heroOnPhone} onConnect={flow.open} />
+      <div className="flex-1 bg-ground pb-32 web:pb-0">
       {heroOnPhone ? null : (
       <header className="flex h-16 items-center justify-between pl-5 pr-4 web:hidden">
         <Logo size={28} />
@@ -188,6 +194,7 @@ export function Explore({ heroOnPhone = false }: { heroOnPhone?: boolean }) {
       )}
       </section>
       <HowItWorks onPhone={heroOnPhone} />
+      </div>
       <FloatingNav />
     </div>
   );
