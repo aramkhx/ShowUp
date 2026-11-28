@@ -66,6 +66,8 @@ export type ConnectState = {
   options: ConnectOption[];
   selected: ConnectOption | null;
   reason: FailReason | null;
+  /** Increments on every new connect attempt (pick, retry, auto-pick of a single option). */
+  attempt: number;
 };
 
 export type ConnectEvent =
@@ -82,7 +84,7 @@ export type ConnectEvent =
   | { type: "close" };
 
 export function initialConnectState(platform: Platform): ConnectState {
-  return { view: "closed", platform, options: [], selected: null, reason: null };
+  return { view: "closed", platform, options: [], selected: null, reason: null, attempt: 0 };
 }
 
 function pendingView(option: ConnectOption, platform: Platform): ConnectView {
@@ -98,12 +100,12 @@ export function connectReducer(s: ConnectState, e: ConnectEvent): ConnectState {
       if (e.options.length === 1) {
         // Only one way to connect (e.g. inside a wallet's own browser): skip the sheet.
         const option = e.options[0];
-        return { ...base, view: pendingView(option, s.platform), selected: option };
+        return { ...base, view: pendingView(option, s.platform), selected: option, attempt: s.attempt + 1 };
       }
       return { ...base, view: "pick", selected: null };
     }
     case "pick":
-      return { ...s, view: pendingView(e.option, s.platform), selected: e.option, reason: null };
+      return { ...s, view: pendingView(e.option, s.platform), selected: e.option, reason: null, attempt: s.attempt + 1 };
     case "connected":
       return {
         ...s,
@@ -113,7 +115,7 @@ export function connectReducer(s: ConnectState, e: ConnectEvent): ConnectState {
     case "failed":
       return { ...s, view: "error", reason: e.reason };
     case "retry":
-      return s.selected ? { ...s, view: pendingView(s.selected, s.platform), reason: null } : s;
+      return s.selected ? { ...s, view: pendingView(s.selected, s.platform), reason: null, attempt: s.attempt + 1 } : s;
     case "pickAnother":
       return { ...s, view: s.options.length ? "pick" : "no-wallet", selected: null, reason: null };
     case "cancel":

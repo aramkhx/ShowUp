@@ -1,9 +1,11 @@
 "use client";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { ConnectScreens } from "@/components/connect/ConnectScreens";
 import { env } from "@/lib/env";
 import { MeProvider } from "@/lib/hooks/useMe";
-import { ConnectFlowProvider, LAST_WALLET_KEY } from "@/lib/wallet/ConnectFlowProvider";
+import { ConnectFlowProvider, LAST_WALLET_KEY, WALLET_ERROR_EVENT } from "@/lib/wallet/ConnectFlowProvider";
+import { DevWalletAdapter, devWalletEnabled } from "@/lib/wallet/devWallet";
 import { registerExtraWallets } from "@/lib/wallet/registerWallets";
 
 /**
@@ -14,12 +16,22 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     void registerExtraWallets();
   }, []);
+  // Dev-only test wallet (NEXT_PUBLIC_DEV_WALLET=1); empty in production.
+  const wallets = useMemo(() => (devWalletEnabled() ? [new DevWalletAdapter()] : []), []);
 
   return (
     <ConnectionProvider endpoint={env.rpcUrl} config={{ commitment: "confirmed" }}>
-      <WalletProvider wallets={[]} autoConnect localStorageKey={LAST_WALLET_KEY}>
+      <WalletProvider
+        wallets={wallets}
+        autoConnect
+        localStorageKey={LAST_WALLET_KEY}
+        onError={(error) => window.dispatchEvent(new CustomEvent(WALLET_ERROR_EVENT, { detail: error }))}
+      >
         <MeProvider>
-          <ConnectFlowProvider>{children}</ConnectFlowProvider>
+          <ConnectFlowProvider>
+            {children}
+            <ConnectScreens />
+          </ConnectFlowProvider>
         </MeProvider>
       </WalletProvider>
     </ConnectionProvider>

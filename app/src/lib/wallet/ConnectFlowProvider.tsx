@@ -25,6 +25,8 @@ import {
 } from "@/lib/wallet/connectFlow";
 
 export const LAST_WALLET_KEY = "walletName"; // wallet-adapter's own localStorage key
+/** Window event the WalletProvider onError handler fires; the flow turns it into "failed". */
+export const WALLET_ERROR_EVENT = "showup:wallet-error";
 const CONNECT_TIMEOUT_MS = 60_000;
 const skipNameKey = (wallet: string) => `showup:skipName:${wallet}`;
 
@@ -58,21 +60,10 @@ function readLastUsed(): string | null {
   }
 }
 
-function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error("Connection timed out")), ms);
-    p.then(
-      (v) => (clearTimeout(t), resolve(v)),
-      (e) => (clearTimeout(t), reject(e)),
-    );
-  });
-}
-
 export function ConnectFlowProvider({ children }: { children: ReactNode }) {
   const { wallets, wallet, select, connect, connected, connecting, publicKey } = useWallet();
   const platform = typeof navigator === "undefined" ? "desktop" : detectPlatform(navigator.userAgent);
   const [state, dispatch] = useReducer(connectReducer, platform, initialConnectState);
-  const attempt = useRef(0);
 
   const options = useMemo(
     () =>
@@ -85,20 +76,39 @@ export function ConnectFlowProvider({ children }: { children: ReactNode }) {
 
   const pending = state.view === "waiting" || state.view === "connecting";
   const target = pending ? state.selected?.walletName : undefined;
+  const attemptKey = target ? `${target}#${state.attempt}` : null;
+  const started = useRef<string | null>(null);
 
-  // Step 1: select the chosen wallet. Step 2 (next render): connect to it.
+  // Start each attempt once. Selecting a wallet makes wallet-adapter auto-connect it
+  // (after it has subscribed to the adapter's events), so we only call connect() ourselves
+  // to retry a wallet that is still selected. A failure unselects the wallet; we never
+  // re-select within the same attempt, so a failing wallet can't loop.
   useEffect(() => {
-    if (!target) return;
+    if (!attemptKey || !target || connected || started.current === attemptKey) return;
+    started.current = attemptKey;
     if (wallet?.adapter.name !== target) {
       select(target as WalletName);
       return;
     }
-    if (connected || connecting) return;
-    const mine = ++attempt.current;
-    withTimeout(connect(), CONNECT_TIMEOUT_MS).catch((e) => {
-      if (mine === attempt.current) dispatch({ type: "failed", reason: classifyConnectError(e) });
-    });
-  }, [target, wallet, connected, connecting, select, connect]);
+    if (!connecting) {
+      connect().catch((e) => dispatch({ type: "failed", reason: classifyConnectError(e) }));
+    }
+  }, [attemptKey, target, wallet, connected, connecting, select, connect]);
+
+  // Wallet errors (from WalletProvider onError) fail the pending attempt.
+  useEffect(() => {
+    if (!pending) return;
+    const onError = (e: Event) => dispatch({ type: "failed", reason: classifyConnectError((e as CustomEvent).detail) });
+    window.addEventListener(WALLET_ERROR_EVENT, onError);
+    return () => window.removeEventListener(WALLET_ERROR_EVENT, onError);
+  }, [pending]);
+
+  // Give up after 60 seconds (the wallet app was closed, or never answered).
+  useEffect(() => {
+    if (!attemptKey || connected) return;
+    const t = setTimeout(() => dispatch({ type: "failed", reason: "timeout" }), CONNECT_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [attemptKey, connected]);
 
   // Connected: ask for a name once, if the wallet has none.
   useEffect(() => {
@@ -128,10 +138,7 @@ export function ConnectFlowProvider({ children }: { children: ReactNode }) {
       pick: (option) => dispatch({ type: "pick", option }),
       retry: () => dispatch({ type: "retry" }),
       pickAnother: () => dispatch({ type: "pickAnother" }),
-      cancel: () => {
-        attempt.current++; // ignore the abandoned connect() result
-        dispatch({ type: "cancel" });
-      },
+      cancel: () => dispatch({ type: "cancel" }),
       noWallet: () => dispatch({ type: "noWallet" }),
       skipName,
       nameSaved: () => dispatch({ type: "nameSaved" }),
