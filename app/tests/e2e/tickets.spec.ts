@@ -34,5 +34,5 @@ test("ticket: no RSVP for this wallet shows a plain message", async ({ page }) =
 
 test("ticket: a bad link says so", async ({ page }) => {
   await page.goto("/tickets/not-a-key");
-  await expect(page.getByText("That isn't a ticket link.")).toBeVisible();
+  await expect(page.getByText("That isn't a ticket link.").filter({ visible: true })).toBeVisible();
 });
