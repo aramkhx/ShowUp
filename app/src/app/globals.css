@@ -40,6 +40,17 @@
   --animate-tag-drop: tag-drop 800ms cubic-bezier(0.3, 1.4, 0.4, 1) 250ms both;
   --animate-stamp: stamp 380ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
   --animate-scan: scan 1.8s ease-in-out infinite alternate;
+  /* Motion language: wristbands snap on, tags swing, stamps thunk, numbers roll.
+     ease-snap overshoots a little, like a band clicking shut; ease-out settles. */
+  --ease-snap: cubic-bezier(0.3, 1.22, 0.45, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-band-snap: band-snap 760ms var(--ease-snap) both;
+  --animate-tag-swing: tag-swing 1100ms var(--ease-out) both;
+  --animate-rise: rise 520ms var(--ease-out) both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-pop: pop 360ms var(--ease-snap) both;
+  --animate-roll-in: roll-in 380ms var(--ease-out) both;
+  --animate-panel-up: panel-up 460ms var(--ease-snap) both;
 
   @keyframes band-in {
     from { transform: translateX(-110%) rotate(var(--band-rotate, -14deg)); }
@@ -53,6 +64,41 @@
   @keyframes stamp {
     0% { transform: scale(1.6) rotate(var(--stamp-rotate, -12deg)); opacity: 0; }
     100% { transform: scale(1) rotate(var(--stamp-rotate, -12deg)); opacity: 1; }
+  }
+  /* A band slides in from off the right edge (where it runs off the page) and clicks into
+     place: a small overshoot, then it settles at its angle. */
+  @keyframes band-snap {
+    0% { transform: translateX(110%) rotate(var(--band-rotate, 0deg)); }
+    100% { transform: translateX(0) rotate(var(--band-rotate, 0deg)); }
+  }
+  /* The ticket tag drops onto the bands and swings to rest on its hole. */
+  @keyframes tag-swing {
+    0% { transform: translateY(-160px) rotate(var(--tag-rotate, 8deg)); opacity: 0; }
+    35% { transform: translateY(0) rotate(calc(var(--tag-rotate, 8deg) - 9deg)); opacity: 1; }
+    60% { transform: rotate(calc(var(--tag-rotate, 8deg) + 5deg)); }
+    80% { transform: rotate(calc(var(--tag-rotate, 8deg) - 2deg)); }
+    100% { transform: rotate(var(--tag-rotate, 8deg)); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  /* A number rolls up into place when it changes (live pot, check-in counts). */
+  @keyframes roll-in {
+    from { transform: translateY(70%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes panel-up {
+    from { transform: translateY(100%); }
+    to { transform: none; }
   }
   @keyframes scan {
     from { transform: translateY(0); }
@@ -120,7 +166,103 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---- Page transitions (React <ViewTransition>, see components/motion/PageTransition) ----
+   Going deeper (an event, a ticket) slides forward; back links slide back; the main tabs
+   crossfade. Exits are quick, entrances a little slower, so the new page is what you see. */
+::view-transition-old(.nav-forward) {
+  animation: 170ms var(--ease-out) both vt-fade-out, 260ms var(--ease-out) both vt-to-left;
+}
+::view-transition-new(.nav-forward) {
+  animation: 240ms var(--ease-out) 60ms both vt-fade-in, 380ms var(--ease-out) both vt-from-right;
+}
+::view-transition-old(.nav-back) {
+  animation: 170ms var(--ease-out) both vt-fade-out, 260ms var(--ease-out) both vt-to-right;
+}
+::view-transition-new(.nav-back) {
+  animation: 240ms var(--ease-out) 60ms both vt-fade-in, 380ms var(--ease-out) both vt-from-left;
+}
+::view-transition-old(.nav-tab) {
+  animation: 140ms ease-out both vt-fade-out;
+}
+::view-transition-new(.nav-tab) {
+  animation: 220ms var(--ease-out) 40ms both vt-fade-in, 320ms var(--ease-out) both vt-rise;
+}
+/* A poster becomes the event banner (shared element). */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+/* The floating nav pill glides to the new tab. */
+::view-transition-group(.pill) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-snap);
+}
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-to-left { to { transform: translateX(-28px); } }
+@keyframes vt-from-right { from { transform: translateX(36px); } }
+@keyframes vt-to-right { to { transform: translateX(28px); } }
+@keyframes vt-from-left { from { transform: translateX(-36px); } }
+@keyframes vt-rise { from { transform: translateY(10px); } }
+@keyframes vt-via-blur { 40% { filter: blur(2px); } }
+
+/* ---- Sheets: rise from the bottom on phones, scale in as a window from 760px ---- */
+dialog.sheet {
+  transition:
+    transform 380ms var(--ease-snap),
+    opacity 220ms ease-out,
+    overlay 380ms allow-discrete,
+    display 380ms allow-discrete;
+  transform: translateY(100%);
+}
+dialog.sheet[open] {
+  transform: none;
+}
+@starting-style {
+  dialog.sheet[open] {
+    transform: translateY(100%);
+  }
+}
+dialog.sheet::backdrop {
+  transition: background-color 260ms ease-out, overlay 380ms allow-discrete, display 380ms allow-discrete;
+  background-color: rgba(15, 14, 42, 0);
+}
+dialog.sheet[open]::backdrop {
+  background-color: rgba(15, 14, 42, 0.6);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background-color: rgba(15, 14, 42, 0);
+  }
+}
+@media (min-width: 760px) {
+  dialog.sheet {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  dialog.sheet[open] {
+    transform: none;
+    opacity: 1;
+  }
+  @starting-style {
+    dialog.sheet[open] {
+      transform: scale(0.96) translateY(8px);
+      opacity: 0;
+    }
   }
 }

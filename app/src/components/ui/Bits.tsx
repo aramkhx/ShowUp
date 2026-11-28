@@ -72,8 +72,14 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-[14px] ${onPaper ? "bg-ground" : "bg-white"} ${className}`}
-      style={style}
+      className={`animate-shimmer rounded-[14px] bg-[length:250%_100%] ${className}`}
+      style={{
+        // A soft light sweeping across the block while it loads.
+        backgroundImage: onPaper
+          ? "linear-gradient(100deg, #EEF0F5 35%, #F7F8FB 50%, #EEF0F5 65%)"
+          : "linear-gradient(100deg, #FFFFFF 35%, #F3F4F8 50%, #FFFFFF 65%)",
+        ...style,
+      }}
     />
   );
 }

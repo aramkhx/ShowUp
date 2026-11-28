@@ -1,8 +1,9 @@
 "use client";
 // Bottom sheet on phones, centered window from 760px (design: confirm-rsvp, web-connect-wallet).
 // Built on <dialog>.showModal(): focus trap, Esc to close and an inert page come for free;
-// focus returns to whatever opened it.
-import { useEffect, useId, useRef, type ReactNode } from "react";
+// focus returns to whatever opened it. Motion (rise / scale-in, and the same on the way out)
+// is CSS on `dialog.sheet` in globals.css; the content stays mounted until the exit ends.
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 
 export function Sheet({
@@ -33,6 +34,18 @@ export function Sheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const fallbackId = useId();
+  // Keep the content while the sheet animates closed (380ms), then drop it.
+  const [closing, setClosing] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) setClosing(true);
+  }
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(() => setClosing(false), 400);
+    return () => clearTimeout(t);
+  }, [closing]);
 
   useEffect(() => {
     const d = ref.current;
@@ -58,13 +71,13 @@ export function Sheet({
       className={[
         "m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto bg-white p-0 text-ink",
         "fixed inset-x-0 bottom-0 top-auto rounded-t-[30px]",
-        "backdrop:bg-[rgba(15,14,42,0.6)]",
+        "sheet",
         "min-[760px]:inset-0 min-[760px]:m-auto min-[760px]:h-fit min-[760px]:rounded-[30px]",
         wide ? "min-[760px]:max-w-[900px]" : "min-[760px]:max-w-[480px]",
         className,
       ].join(" ")}
     >
-      {open ? (
+      {open || closing ? (
         <div className={`relative px-[22px] pb-[22px] pt-3 ${bodyClassName}`}>
           {handle ? <div aria-hidden="true" className="mx-auto h-[5px] w-10 rounded-[3px] bg-[#D5D6E2] min-[760px]:hidden" /> : null}
           {title ? (
