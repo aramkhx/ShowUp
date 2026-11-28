@@ -167,7 +167,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         <Icon name="back" size={18} />
         All events
       </Link>
-      <div className="web:grid web:grid-cols-[minmax(0,1fr)_420px] web:items-start web:gap-x-10">
+      <div className="wide:grid wide:grid-cols-[minmax(0,1fr)_420px] wide:items-start wide:gap-x-10">
       <Banner
         color={color}
         day={dayOfMonth(start)}
@@ -179,7 +179,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         stripeTop="70px"
         stripeRotate={-6}
         stripeHeight={32}
-        className="h-[330px] web:col-start-1 web:h-[400px] web:rounded-[28px]"
+        className="h-[330px] wide:col-start-1 web:h-[400px] web:rounded-[28px]"
       >
         <div className="absolute bottom-10 left-9 hidden text-[15px] font-semibold web:block">{fmtDayTime(start)}</div>
         <div className="absolute inset-x-3 top-2.5 flex justify-between web:hidden">
@@ -205,7 +205,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         </div>
       </Banner>
 
-      <div className="hidden pt-7 web:col-start-1 web:block">
+      <div className="hidden pt-7 wide:col-start-1 web:block">
         <div className="flex items-center gap-1.5 text-[15px] font-[650]">
           {event.hostName ?? "A ShowUp host"}
           {event.hostVerified ? (
@@ -218,7 +218,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
       </div>
 
       <div className="relative -mt-[26px] rounded-t-[28px] bg-ground px-4 pt-[22px] web:contents">
-        <div className="grid grid-cols-2 gap-3 px-1 web:col-start-1 web:mt-6 web:px-0">
+        <div className="grid grid-cols-2 gap-3 px-1 wide:col-start-1 web:mt-6 web:px-0">
           <div className="flex gap-2.5 web:rounded-[18px] web:bg-white web:px-5 web:py-4">
             <span className="text-signal">
               <Icon name="calendar" />
@@ -244,7 +244,7 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
 
         <section
           aria-label="Deposit"
-          className="mt-[18px] rounded-[24px] bg-white px-[18px] pb-4 pt-[18px] web:sticky web:top-6 web:col-start-2 web:row-span-6 web:row-start-1 web:mt-0 web:self-start web:rounded-[28px] web:px-[26px] web:pb-6 web:pt-[26px]"
+          className="mt-[18px] rounded-[24px] bg-white px-[18px] pb-4 pt-[18px] wide:sticky wide:top-6 wide:col-start-2 wide:row-span-6 wide:row-start-1 wide:mt-0 wide:self-start web:mt-6 web:rounded-[28px] web:px-[26px] web:pb-6 web:pt-[26px]"
         >
           <div className="flex items-center justify-between">
             <div className="text-[14px] text-quiet">{me ? "You lock" : "Deposit, depending on your band"}</div>
@@ -302,12 +302,12 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
         </section>
 
         {event.details?.description ? (
-          <section className="mt-6 px-1 web:col-start-1 web:mt-10 web:max-w-[620px] web:px-0">
+          <section className="mt-6 px-1 wide:col-start-1 web:mt-10 web:max-w-[620px] web:px-0">
             <h2 className="m-0 text-[18px] font-bold web:text-[22px]">About</h2>
             <p className="m-0 mt-2 whitespace-pre-line text-[15px] leading-[1.6] web:text-[17px]">{event.details.description}</p>
           </section>
         ) : null}
-        <section className="hidden web:col-start-1 web:mt-9 web:block">
+        <section className="hidden wide:col-start-1 web:mt-9 web:block">
           <h2 className="m-0 text-[22px] font-bold">Who&apos;s going</h2>
           <div className="mt-3 flex items-center gap-3 text-[16px]">
             <GoingDots ring="#EEF0F5" size={32} />

@@ -185,7 +185,7 @@ export function CreateEventScreen() {
 
   return (
     <Page>
-      <div className="web:mt-6 web:grid web:grid-cols-[minmax(0,1fr)_400px] web:items-start web:gap-10">
+      <div className="web:mt-6 web:flex web:flex-col web:gap-5 wide:grid wide:grid-cols-[minmax(0,1fr)_400px] wide:items-start wide:gap-10">
       <div className="web:flex web:flex-col web:gap-5">
       <LumaCard onImported={applyImport} />
 
@@ -365,7 +365,7 @@ export function CreateEventScreen() {
       </div>
       </div>
 
-      <aside className="sticky top-6 hidden web:block" aria-label="Preview and create">
+      <aside className="hidden web:block wide:sticky wide:top-6" aria-label="Preview and create">
         <div className="text-[14px] font-[650] text-quiet">How it looks in Explore</div>
         <div className="mt-2.5 rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5">
           <Banner

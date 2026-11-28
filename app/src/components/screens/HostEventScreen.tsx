@@ -260,13 +260,13 @@ export function HostEventScreen({ pda: pdaText }: { pda: string }) {
             ) : null}
           </div>
 
-          <div className="web:mt-6 web:grid web:grid-cols-[minmax(0,1fr)_380px] web:items-start web:gap-6">
+          <div className="web:mt-6 web:flex web:flex-col web:gap-6 wide:grid wide:grid-cols-[minmax(0,1fr)_380px] wide:items-start">
           <Attendees
             people={people}
             getsBack={(p) => getsBack(p, summary, BigInt(c.attendedDeposits.toString()), checkinClosed || status !== "open")}
             settled={checkinClosed || status !== "open"}
           />
-          <section aria-labelledby="settle-title" className="mx-4 mt-[18px] rounded-[28px] bg-ink p-5 text-white web:sticky web:top-6 web:mx-0 web:mt-0 web:px-6">
+          <section aria-labelledby="settle-title" className="mx-4 mt-[18px] rounded-[28px] bg-ink p-5 text-white wide:sticky wide:top-6 web:mx-0 web:mt-0 web:px-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2.5">
               <h2 id="settle-title" className="m-0 text-[21px] font-extrabold" style={{ fontStretch: "112%" }}>
                 Settle the event
@@ -483,7 +483,7 @@ function StatTiles({
     { big: formatUsdc(summary.fee), small: `USDC ShowUp fee, ${feeBps / 100}% of no-shows` },
   ];
   return (
-    <ul className="m-0 mt-7 hidden list-none grid-cols-4 gap-4 p-0 web:grid">
+    <ul className="m-0 mt-7 hidden list-none grid-cols-2 gap-4 p-0 web:grid wide:grid-cols-4">
       {tiles.map((t) => (
         <li key={t.small} className="rounded-[24px] bg-white px-[22px] py-5">
           <div className={`type-display money text-[32px] leading-none ${t.accent ? "text-signal" : ""}`}>{t.big}</div>
