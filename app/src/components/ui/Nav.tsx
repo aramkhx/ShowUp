@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { BandChip } from "@/components/ui/Band";
+import { Avatar } from "@/components/ui/Bits";
+import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
+import { useMe } from "@/lib/hooks/useMe";
+import { useConnectFlow } from "@/lib/wallet/ConnectFlowProvider";
 
 type Tab = { href: string; label: string; icon: IconName; match: (path: string) => boolean };
 
@@ -84,4 +89,42 @@ export function TopNav({ right, onDark = false }: { right?: ReactNode; onDark?: 
       <div className="flex items-center gap-2.5">{right}</div>
     </header>
   );
+}
+
+/**
+ * Browser-only top nav (760px and up) with the viewer's band and avatar, or "Connect
+ * wallet". Phones use each screen's own header plus FloatingNav.
+ */
+export function WebNav({ onDark = false }: { onDark?: boolean }) {
+  const { me } = useMe();
+  const flow = useConnectFlow();
+  return (
+    <div className="hidden web:block">
+      <TopNav
+        onDark={onDark}
+        right={
+          me ? (
+            <Link href="/profile" aria-label={`Your profile, band ${me.tier}`} className="flex items-center gap-2.5 no-underline">
+              <BandChip tier={me.tier} size="sm" />
+              <Avatar name={me.name ?? me.wallet} seed={me.wallet} size={40} />
+            </Link>
+          ) : (
+            <Button size="sm" variant={onDark ? "outline-light" : "primary"} icon={<Icon name="wallet" size={18} />} onClick={flow.open}>
+              Connect wallet
+            </Button>
+          )
+        }
+      />
+    </div>
+  );
+}
+
+/**
+ * The browser top nav for every page, from the root layout. Explore draws its own (on its
+ * dark hero) and the door scanner is a full-screen tool, so both are skipped here.
+ */
+export function SiteNav() {
+  const path = usePathname() ?? "/";
+  if (path === "/" || /^\/host\/[^/]+\/door/.test(path) || path.startsWith("/kit")) return null;
+  return <WebNav />;
 }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SiteNav } from "@/components/ui/Nav";
 import { Providers } from "@/lib/wallet/Providers";
 import "./globals.css";
 
@@ -18,7 +19,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <SiteNav />
+          {children}
+        </Providers>
       </body>
     </html>
   );

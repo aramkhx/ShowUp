@@ -3,6 +3,9 @@
 @import "@fontsource-variable/archivo/wdth.css";
 
 /* Design tokens: design/README.md and design/html/brand.html. */
+/* Browser layouts (design/web-*.png) start at 760px: `web:` prefix. */
+@custom-variant web (@media (min-width: 760px));
+
 @theme {
   --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
 
