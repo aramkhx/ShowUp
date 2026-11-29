@@ -11,7 +11,7 @@ async function connectFreshDevWallet(page: Page) {
 test("after the event: signed out asks to connect", async ({ page }) => {
   const pda = await anUpcomingEventPda();
   await page.goto(`/e/${pda}/result`);
-  await expect(page.getByText("Connect your wallet to see how this event went for you.")).toBeVisible();
+  await expect(page.getByText("Connect your wallet to see how this event went for you.").filter({ visible: true })).toBeVisible();
 });
 
 test("after the event: a bad link says so", async ({ page }) => {
