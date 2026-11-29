@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Archivo;src:url(../html/fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;box-sizing:border-box}
+body{width:1600px;height:900px;background:#EEF0F5;font-family:Archivo;color:#17153B;overflow:hidden;position:relative}
+.top{position:absolute;left:96px;top:92px}
+.logo{display:flex;align-items:center;gap:28px}
+.word{font-size:150px;font-weight:800;font-stretch:125%;letter-spacing:-2px;line-height:1}
+.tag{margin-top:22px;font-size:54px;font-weight:700;font-stretch:112%}
+.sub{margin-top:22px;font-size:28px;color:#55536F;max-width:820px;line-height:1.4}
+.bands{position:absolute;left:-40px;right:-40px;top:500px}
+.band{height:84px;border-radius:44px;display:flex;align-items:center;padding:0 90px 0 120px;margin-bottom:18px;font-stretch:62%;font-weight:800;font-size:52px;position:relative}
+.band .dot{width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid #17153B;margin-right:28px}
+.band .print{flex:1;margin-left:50px;font-size:18px;font-weight:700;opacity:.45;white-space:nowrap;overflow:hidden}
+.band .r{font-stretch:100%;font-size:26px;font-weight:650}
+.t{background:#FFD60A;transform:rotate(-1.2deg)}
+.re{background:#FF6B2C;transform:rotate(.8deg);margin-left:60px}
+.f{background:#D32F32;color:#fff;transform:rotate(-.6deg)}
+.f .dot{border-color:#17153B}
+.chip{position:absolute;right:96px;top:100px;text-align:right;font-size:24px;font-weight:650;color:#55536F;line-height:1.6}
+.chip b{display:inline-block;background:#3A2BFF;color:#fff;padding:8px 20px;border-radius:999px;font-size:22px;margin-bottom:10px}
+.stamp{position:absolute;right:120px;top:250px;width:170px;height:170px;border-radius:50%;border:6px solid #3A2BFF;outline:3px solid #3A2BFF;outline-offset:8px;color:#3A2BFF;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg)}
+.stamp .in{font-size:76px;font-weight:800;font-stretch:125%;line-height:.9}
+.stamp .tm{font-size:24px;font-weight:700}
+</style></head><body>
+<div class="top">
+ <div class="logo">
+  <svg width="166" height="120" viewBox="-16 0 166 120"><path d="M80 14 H48 A38 38 0 0 0 48 106 H80" fill="none" stroke="#17153B" stroke-width="22"/><rect x="78" y="0" width="56" height="120" rx="14" fill="#FF6B2C"/><circle cx="104" cy="30" r="10" fill="#17153B"/></svg>
+  <div class="word">ShowUp</div>
+ </div>
+ <div class="tag">Say you'll come. Then come.</div>
+ <div class="sub">Every RSVP has a small USDC deposit. Show up and get it back, plus a share of the no-shows' deposits.</div>
+</div>
+<div class="chip"><b>Built on Solana</b><br>USDC deposits · on-chain check-in</div>
+<div class="stamp"><div class="in">In</div><div class="tm">18:42</div></div>
+<div class="bands">
+ <div class="band t"><span class="dot"></span>Trusted<span class="print">ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp</span><span class="r">Locks 25%</span></div>
+ <div class="band re"><span class="dot"></span>Reliable<span class="print">ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp</span><span class="r">Locks 50%</span></div>
+ <div class="band f"><span class="dot"></span>Flaky<span class="print">ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp ShowUp</span><span class="r">Locks 150%</span></div>
+</div>
+</body></html>
