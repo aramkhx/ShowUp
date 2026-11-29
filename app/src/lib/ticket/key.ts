@@ -4,11 +4,18 @@
 // public key goes on chain. The key pair is cached in IndexedDB per event + wallet.
 import nacl from "tweetnacl";
 
-import { deriveTicketKey, keyFromSignature, ticketKeyMessage, type SignMessage } from "@showup/shared/ticket/key";
+import {
+  deriveTicketKey,
+  ensureTicketKey,
+  keyFromSignature,
+  ticketKeyMessage,
+  type EnsureResult,
+  type SignMessage,
+} from "@showup/shared/ticket/key";
 
-// Message, derivation and the key type live in @showup/shared (the Android app derives the
-// same key); this file adds the browser's IndexedDB cache and rebinding.
-export { deriveTicketKey, keyFromSignature, ticketKeyMessage, type SignMessage };
+// Message, derivation and ensureTicketKey live in @showup/shared (the Android app derives the
+// same key); this file adds the browser's IndexedDB cache.
+export { deriveTicketKey, ensureTicketKey, keyFromSignature, ticketKeyMessage, type EnsureResult, type SignMessage };
 
 const cacheKey = (eventPda: string, wallet: string) => `showup:ticket:${eventPda}:${wallet}`;
 
@@ -42,44 +49,4 @@ export async function createTicketKey(
   const key = await deriveTicketKey(signMessage, domain, eventPda);
   await cacheTicketKey(eventPda, wallet, key);
   return key;
-}
-
-export type EnsureResult = { key: nacl.SignKeyPair; source: "cache" | "signature" | "rebound" };
-
-/**
- * Gets the ticket key whose public half matches the Registration on chain:
- *   1. the cached key, if it matches (no wallet prompt);
- *   2. otherwise re-sign the ticket message (a new device) and use it if it matches;
- *   3. otherwise (a wallet that signs differently each time) generate a new key and
- *      rebind it on chain with update_ticket_key.
- * Side effects are passed in so this is unit-testable.
- */
-export async function ensureTicketKey(deps: {
-  onChainPubkey: Uint8Array;
-  loadCached: () => Promise<nacl.SignKeyPair | null>;
-  derive: () => Promise<nacl.SignKeyPair>;
-  rebind: (newPubkey: Uint8Array) => Promise<void>;
-  save: (key: nacl.SignKeyPair) => Promise<void>;
-  random?: () => nacl.SignKeyPair;
-}): Promise<EnsureResult> {
-  const matches = (k: nacl.SignKeyPair) => equalBytes(k.publicKey, deps.onChainPubkey);
-  const cached = await deps.loadCached();
-  if (cached && matches(cached)) return { key: cached, source: "cache" };
-
-  const derived = await deps.derive();
-  if (matches(derived)) {
-    await deps.save(derived);
-    return { key: derived, source: "signature" };
-  }
-
-  const fresh = (deps.random ?? nacl.sign.keyPair)();
-  await deps.rebind(fresh.publicKey);
-  await deps.save(fresh);
-  return { key: fresh, source: "rebound" };
-}
-
-function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
 }

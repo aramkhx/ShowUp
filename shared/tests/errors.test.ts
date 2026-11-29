@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import idl from "@showup/shared/idl/showup.json";
-import { explainError } from "@/lib/solana/errors";
+import idl from "../src/idl/showup.json";
+import { explainError } from "../src/errors";
 
 describe("explainError", () => {
   it("has its own copy for every ShowUp program error", () => {

@@ -6,13 +6,15 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./errors": "./src/errors.ts",
+    "./format": "./src/format.ts",
     "./money": "./src/money.ts",
     "./pdas": "./src/pdas.ts",
     "./scan": "./src/scan.ts",
     "./ticket/code": "./src/ticket/code.ts",
     "./ticket/key": "./src/ticket/key.ts",
-    "./idl/showup.json": "./src/idl/showup.json",
-    "./idl/showup": "./src/idl/showup.ts"
+    "./idl/showup": "./src/idl/showup.ts",
+    "./idl/showup.json": "./src/idl/showup.json"
   },
   "scripts": {
     "test": "vitest run",
