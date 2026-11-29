@@ -2,7 +2,7 @@ import { clusterApiUrl } from '@solana/web3.js'
 import { SolanaCluster } from '@wallet-ui/react-native-web3js'
 
 export class AppConfig {
-  static name = 'mobile'
+  static name = 'ShowUp'
   static uri = 'https://example.com'
   static networks: SolanaCluster[] = [
     {
