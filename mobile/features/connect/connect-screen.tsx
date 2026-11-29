@@ -4,7 +4,7 @@
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { useState } from 'react'
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bands } from '@/ui/Bands'
 import { ChevronRight, PhoneGlyph, WalletGlyph } from '@/ui/Icon'
 import { color, font } from '@/ui/theme'
@@ -14,6 +14,7 @@ const isSeeker =
 
 export function ConnectScreen() {
   const { connect } = useMobileWallet()
+  const insets = useSafeAreaInsets()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -44,7 +45,7 @@ export function ConnectScreen() {
           <Text style={styles.logo}>ShowUp</Text>
         </SafeAreaView>
       </View>
-      <View style={styles.sheet}>
+      <View style={[styles.sheet, { paddingBottom: insets.bottom }]}>
         <Text accessibilityRole="header" style={styles.title}>
           Connect your wallet
         </Text>
