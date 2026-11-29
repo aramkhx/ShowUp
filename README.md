@@ -51,12 +51,27 @@ _To be written in step 13._
 
 _To be written in step 13._
 
+## ShowUp at the door (Android)
+
+A native Android app in [`/mobile`](mobile), built with Expo and React Native from the official Solana Mobile template. No web views.
+
+- **Connect:** Mobile Wallet Adapter (MWA) opens Phantom, Solflare or any Solana wallet on the phone. On a Seeker, a "Connect with Seeker" card is offered first (Seeker Connect).
+- **My tickets:** your open RSVPs read from the ShowUp program on devnet, with event details from Supabase.
+- **Ticket:** the rotating QR (a new code every 15 seconds). The wallet signs the same ticket-key message as the web app, so phone and web get the same ticket key. The key is kept in the Android Keystore (expo-secure-store).
+- **Door (hosts):** scan tickets with the camera (expo-camera). Codes are checked on the phone against the attendee's on-chain ticket key, then `check_in` is signed by the phone's own scanner key: one host approval through MWA sets it up (`set_scanner_key` plus 0.01 SOL for fees), with no wallet pop-ups at the door after that. "Find by name" checks in people whose phone died.
+
+Creating, settling and payouts stay in the web app. Logic shared by both apps (ticket codes and keys, door-scan rules, money math, PDAs, error copy, the IDL) lives in [`/shared`](shared) (`@showup/shared`).
+
+**Run it:** see [`mobile/README.md`](mobile/README.md). Device test notes are in [`docs/android.md`](docs/android.md). A signed release APK is coming.
+
 ## Repository layout
 
 | Path | What's there |
 |---|---|
 | `/program` | Anchor program (Rust) and devnet scripts |
 | `/app` | Next.js web app |
+| `/mobile` | Android app (Expo, React Native, Mobile Wallet Adapter) |
+| `/shared` | Logic shared by the web and Android apps |
 | `/design` | UI designs: the source of truth for how ShowUp looks |
 
 ## License

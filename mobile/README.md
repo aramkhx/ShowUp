@@ -1,50 +1,41 @@
-# Welcome to your Expo app 👋
+# ShowUp at the door (Android)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The ShowUp Android app: connect a wallet with Mobile Wallet Adapter (or Seeker Connect on a
+Seeker), see your tickets, show the rotating ticket QR, and run the door scanner for events
+you host. It works against devnet with the deployed ShowUp program.
 
-## Get started
+## Run it
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Needs Node, pnpm, Android Studio (SDK and an emulator, or a phone with USB debugging) and a
+Solana wallet app on the device (Phantom or Solflare, switched to devnet).
 
 ```bash
-npm run reset-project
+pnpm install
+cp mobile/.env.example mobile/.env.local   # fill in the values, same as the web app's
+cd mobile
+npx expo run:android                        # builds the dev app and installs it
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+`.env.local` holds the devnet RPC URL, program ID, test USDC mint, Supabase URL and anon
+key, and the app domain. The app domain must match the web app's `NEXT_PUBLIC_APP_DOMAIN`,
+so the phone and the web derive the same ticket key.
 
-## Learn more
+## What's where
 
-To learn more about developing your project with Expo, look at the following resources:
+| Path | What's there |
+|---|---|
+| `app/` | Routes: `index` (connect or tickets), `ticket/[event]`, `hosting` (Door tab), `door/[event]` |
+| `features/connect` | Connect screen (MWA, Seeker Connect) |
+| `features/tickets` | My tickets, the ticket QR, the ticket-key store |
+| `features/door` | Door scanner, check in by name, scanner key and check-in |
+| `features/showup` | Program client, account reads, Supabase, sending through MWA |
+| `ui/` | Theme, icons, QR code, stamps, buttons |
+| `polyfill.js` | Crypto, Buffer and URL polyfills for web3.js and Anchor on Hermes |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Shared logic (ticket codes, ticket keys, door-scan rules, money, PDAs, error copy, IDL)
+comes from `@showup/shared` in [`../shared`](../shared).
 
-## Join the community
+## License
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Started from the Solana Mobile Expo template (Apache-2.0, see `LICENSE` in this folder).
+ShowUp's own code is MIT, like the rest of the repository.
