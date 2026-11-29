@@ -13,6 +13,9 @@ so far.
 | Accessibility and 44 px touch targets on every route | Playwright `a11y.spec.ts` (phone + desktop) | Pass |
 | Chrome on Android + Phantom via MWA: connect → RSVP → ticket QR | Galaxy A14 5G, Phantom | Pass (2026-11-29) |
 | Door scanner reading the phone's ticket QR (laptop webcam, host wallet) | Galaxy A14 5G + laptop | Pass (2026-11-29) |
+| Native app: MWA connect + sign the ticket-key message | Galaxy A14 5G, Phantom | Pass (2026-11-29) |
+| Native app: My tickets and Ticket screens against devnet | Galaxy A14 5G | Pass (2026-11-29) |
+| Native app: rotating QR verifies against the on-chain ticket key, same key as the web (no rebind) | Galaxy A14 5G, QR decoded and checked with `verifyTicketCode` | Pass (2026-11-29) |
 | Seeker Connect on a Seeker | Real Seeker | Not run yet (no device) |
 
 ## Device run, 2026-11-29
@@ -64,5 +67,9 @@ wallet" connects straight away, because that wallet is the only option there.
 
 - Dev wallet (`NEXT_PUBLIC_DEV_WALLET=1`) is for local and Playwright testing only and never
   appears in production builds.
+- Chrome on Android won't open the wallet for a page on `http://localhost` (for example
+  through `adb reverse`): the Mobile Wallet Adapter link fires but Phantom never comes up,
+  so the RSVP waits forever. Use the HTTPS tunnel. Phantom's own browser can't reach
+  `localhost` at all.
 - The public devnet RPC rate-limits busy pages; set `NEXT_PUBLIC_RPC_URL` to your own devnet
   RPC (an Alchemy or Helius free plan is enough) if you see "The network is busy".
