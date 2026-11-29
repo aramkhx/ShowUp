@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import idl from "@/idl/showup.json";
+import idl from "@showup/shared/idl/showup.json";
 import { explainError } from "@/lib/solana/errors";
 
 describe("explainError", () => {

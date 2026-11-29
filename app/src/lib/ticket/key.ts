@@ -4,26 +4,11 @@
 // public key goes on chain. The key pair is cached in IndexedDB per event + wallet.
 import nacl from "tweetnacl";
 
-export function ticketKeyMessage(domain: string, eventPda: string): string {
-  return `ShowUp ticket key v1 | ${domain} | ${eventPda}`;
-}
+import { deriveTicketKey, keyFromSignature, ticketKeyMessage, type SignMessage } from "@showup/shared/ticket/key";
 
-/** Deterministic: the same signature always gives the same key pair. */
-export async function keyFromSignature(signature: Uint8Array): Promise<nacl.SignKeyPair> {
-  const seed = new Uint8Array(await crypto.subtle.digest("SHA-256", signature as BufferSource));
-  return nacl.sign.keyPair.fromSeed(seed);
-}
-
-export type SignMessage = (message: Uint8Array) => Promise<Uint8Array>;
-
-export async function deriveTicketKey(
-  signMessage: SignMessage,
-  domain: string,
-  eventPda: string,
-): Promise<nacl.SignKeyPair> {
-  const signature = await signMessage(new TextEncoder().encode(ticketKeyMessage(domain, eventPda)));
-  return keyFromSignature(signature);
-}
+// Message, derivation and the key type live in @showup/shared (the Android app derives the
+// same key); this file adds the browser's IndexedDB cache and rebinding.
+export { deriveTicketKey, keyFromSignature, ticketKeyMessage, type SignMessage };
 
 const cacheKey = (eventPda: string, wallet: string) => `showup:ticket:${eventPda}:${wallet}`;
 

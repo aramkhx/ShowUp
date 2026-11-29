@@ -1,8 +1,8 @@
 // Typed Anchor client built from the synced IDL (app/src/idl, see program/scripts/sync-idl.sh).
 import { AnchorProvider, Program, type Idl } from "@anchor-lang/core";
 import { Connection, Keypair, type PublicKey, type Transaction, type VersionedTransaction } from "@solana/web3.js";
-import idl from "@/idl/showup.json";
-import type { Showup } from "@/idl/showup";
+import idl from "@showup/shared/idl/showup.json";
+import type { Showup } from "@showup/shared/idl/showup";
 import { env } from "@/lib/env";
 
 export type ShowupProgram = Program<Showup>;

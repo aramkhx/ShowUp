@@ -1,7 +1,7 @@
 // Public configuration. Each NEXT_PUBLIC_* is read literally so Next can inline it.
 // Defaults point at the devnet deployment in program/deployments/devnet.json.
 import { PublicKey } from "@solana/web3.js";
-import idl from "@/idl/showup.json";
+import idl from "@showup/shared/idl/showup.json";
 
 export type Cluster = "devnet" | "localnet" | "mainnet-beta";
 

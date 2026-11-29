@@ -1,8 +1,8 @@
 import bs58 from "bs58";
 import nacl from "tweetnacl";
 import { describe, expect, it } from "vitest";
-import { failCopy, judge, precheck } from "@/lib/scanner/scan";
-import { encodeTicketCode, windowAt } from "@/lib/ticket/code";
+import { failCopy, judge, precheck } from "../src/scan";
+import { encodeTicketCode, windowAt } from "../src/ticket/code";
 
 const b58 = () => bs58.encode(nacl.randomBytes(32));
 const EVENT = b58();

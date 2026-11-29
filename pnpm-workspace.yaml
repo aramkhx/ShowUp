@@ -2,6 +2,7 @@ packages:
   - app
   - program
   - mobile
+  - shared
 
 # Skip native build scripts we don't need (Next falls back to WASM/JS).
 ignoredBuiltDependencies:

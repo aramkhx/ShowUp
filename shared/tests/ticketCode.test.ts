@@ -8,7 +8,7 @@ import {
   secondsUntilNextWindow,
   verifyTicketCode,
   windowAt,
-} from "@/lib/ticket/code";
+} from "../src/ticket/code";
 
 const EVENT = "G7xsM32grkhuYSVtsMD7RUydoRQjkP2nW4TanfouZwAm";
 const OTHER_EVENT = "6UFugtyfinc2kFiaeKEGyDBgQmY1qH1pfoHAm5t8gyLa";

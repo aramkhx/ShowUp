@@ -1,0 +1,30 @@
+{
+  "name": "@showup/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ShowUp logic shared by the web app and the Android app: money math, ticket codes and keys, door-scan judging, PDA seeds and the program IDL.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./money": "./src/money.ts",
+    "./pdas": "./src/pdas.ts",
+    "./scan": "./src/scan.ts",
+    "./ticket/code": "./src/ticket/code.ts",
+    "./ticket/key": "./src/ticket/key.ts",
+    "./idl/showup.json": "./src/idl/showup.json",
+    "./idl/showup": "./src/idl/showup.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

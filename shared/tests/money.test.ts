@@ -9,7 +9,7 @@ import {
   tierDeposit,
   tierFor,
   USDC,
-} from "@/lib/money";
+} from "../src/money";
 
 // Same cases as the Rust unit tests in program/programs/showup/src/math.rs.
 describe("tierFor", () => {

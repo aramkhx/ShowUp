@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Ticket, money and PDA logic shared with the Android app ships as TypeScript source.
+  transpilePackages: ["@showup/shared"],
   // Phone testing over an HTTPS tunnel (docs/android.md): DEV_TUNNEL_HOST=abc.trycloudflare.com
   allowedDevOrigins: process.env.DEV_TUNNEL_HOST ? [process.env.DEV_TUNNEL_HOST] : [],
   partialPrefetching: true,

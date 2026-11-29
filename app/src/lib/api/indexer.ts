@@ -3,7 +3,7 @@
 // index can't be forged, and re-running it upserts the same rows (idempotent).
 import { BorshCoder, EventParser, type Idl } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
-import idl from "@/idl/showup.json";
+import idl from "@showup/shared/idl/showup.json";
 
 export type TxLogs = { signature: string; blockTime: number | null; logs: string[] };
 

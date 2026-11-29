@@ -1,5 +1,5 @@
 // Turns program and wallet errors into plain copy: what happened, and what to do next.
-import idl from "@/idl/showup.json";
+import idl from "@showup/shared/idl/showup.json";
 
 export type Explained = { title: string; action: string; code?: string };
 
