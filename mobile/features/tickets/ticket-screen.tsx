@@ -19,6 +19,7 @@ import { showup } from '@/constants/showup'
 import { regStatusOf, statusOf } from '@/features/showup/accounts'
 import { displayName } from '@/features/showup/supabase'
 import { explain, type MwaSender } from '@/features/showup/tx'
+import { Bars } from '@/ui/Bars'
 import { Button, EmptyState, ErrorNote, Skeleton } from '@/ui/Bits'
 import { Icon } from '@/ui/Icon'
 import { QrCode } from '@/ui/QrCode'
@@ -330,6 +331,7 @@ function Chip({ icon, label, onPress }: { icon: 'pin' | 'calendar'; label: strin
 function Shell({ children, notice }: { children?: React.ReactNode; notice?: string }) {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+      <Bars dark />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={styles.top}>
           <Pressable

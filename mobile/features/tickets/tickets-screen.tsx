@@ -13,7 +13,9 @@ import { showup } from '@/constants/showup'
 import { statusOf } from '@/features/showup/accounts'
 import type { PosterColor } from '@/features/showup/supabase'
 import { explain } from '@/features/showup/tx'
+import { Bars } from '@/ui/Bars'
 import { Button, EmptyState, ErrorNote, Skeleton } from '@/ui/Bits'
+import { TabBar } from '@/ui/TabBar'
 import { color, font } from '@/ui/theme'
 import { loadMyTickets, resultLine, type MyTickets, type ResultRow, type TicketView } from './data'
 
@@ -38,6 +40,7 @@ export function TicketsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.page}>
+      <Bars dark={false} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 140 }}
         refreshControl={
@@ -119,6 +122,7 @@ export function TicketsScreen() {
           </Pressable>
         </View>
       </ScrollView>
+      <TabBar active="tickets" />
     </SafeAreaView>
   )
 }

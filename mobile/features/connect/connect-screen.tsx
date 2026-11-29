@@ -6,6 +6,8 @@ import { useState } from 'react'
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bands } from '@/ui/Bands'
+import { StatusBar } from 'expo-status-bar'
+import { NavigationBar } from 'expo-navigation-bar'
 import { ChevronRight, PhoneGlyph, WalletGlyph } from '@/ui/Icon'
 import { color, font } from '@/ui/theme'
 
@@ -39,6 +41,8 @@ export function ConnectScreen() {
 
   return (
     <View style={styles.page}>
+      <StatusBar style="light" />
+      <NavigationBar style="light" />
       <View style={styles.art}>
         <Bands />
         <SafeAreaView edges={['top']}>

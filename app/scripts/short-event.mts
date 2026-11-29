@@ -5,6 +5,10 @@
 // ticket keys are written to --out (keep it outside the repo) so codes can be generated:
 //   pnpm --filter @showup/app exec tsx scripts/short-event.mts --out /path/short.json
 //   pnpm --filter @showup/app exec tsx scripts/short-event.mts --code /path/short.json <index>
+//   pnpm --filter @showup/app exec tsx scripts/short-event.mts --serve /path/short.json
+//     shows every attendee's rotating ticket QR at http://localhost:3200, to scan off a screen.
+// --event <pda> skips creating one and RSVPs the test attendees to an existing event instead
+// (for example one your own wallet hosts, to try the Android door scanner with it).
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -21,6 +25,8 @@ const { values, positionals } = parseArgs({
     checkin: { type: "string", default: "0" },
     out: { type: "string" },
     code: { type: "string" },
+    event: { type: "string" },
+    serve: { type: "string" },
   },
 });
 
@@ -36,6 +42,25 @@ if (values.code) {
   process.exit(0);
 }
 
+if (values.serve) {
+  // A page of live ticket QRs (new code every 15 s), for scanning with a door phone.
+  const QRCode = (await import("qrcode")).default;
+  const { createServer } = await import("node:http");
+  const saved = JSON.parse(readFileSync(values.serve, "utf8")) as { event: string; people: { name: string; wallet: string; ticketSecret: string }[] };
+  createServer(async (_req, res) => {
+    const w = windowAt(Date.now() / 1000);
+    const cards = await Promise.all(
+      saved.people.map(async (p) => {
+        const svg = await QRCode.toString(encodeTicketCode(saved.event, p.wallet, w, bs58.decode(p.ticketSecret)), { type: "svg", margin: 2, width: 260 });
+        return `<figure style="margin:0;background:#fff;border-radius:20px;padding:12px;text-align:center">${svg}<figcaption style="font:600 16px system-ui">${p.name}</figcaption></figure>`;
+      }),
+    );
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(`<!doctype html><meta http-equiv="refresh" content="3"><title>Door test tickets</title><body style="margin:0;padding:20px;background:#0F0E2A;display:flex;flex-wrap:wrap;gap:20px">${cards.join("")}</body>`);
+  }).listen(3200, () => console.log("ticket QRs at http://localhost:3200"));
+  await new Promise(() => {});
+}
+
 const { Keypair, LAMPORTS_PER_SOL, SystemProgram, Transaction, VersionedTransaction, sendAndConfirmTransaction } = await import("@solana/web3.js");
 const { getOrCreateAssociatedTokenAccount, mintTo } = await import("@solana/spl-token");
 const BN = (await import("bn.js")).default;
@@ -48,6 +73,7 @@ if (env.cluster !== "devnet" && env.cluster !== "localnet") throw new Error("Dev
 if (!values.out) throw new Error("Pass --out <file> for the attendees' ticket keys (keep it outside the repo).");
 
 const loadKey = (p: string) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(p, "utf8"))));
+const existing = values.event ? new (await import("@solana/web3.js")).PublicKey(values.event) : null;
 const host = loadKey(values.host!);
 const admin = loadKey(resolve(process.env.HOME!, ".config/solana/id.json"));
 const mintAuthority = Keypair.fromSecretKey(bs58.decode(process.env.FAUCET_MINT_AUTHORITY!));
@@ -79,14 +105,15 @@ const people = Array.from({ length: Number(values.people) }, (_, i) => ({ kp: Ke
 
 // SOL: host for rent, attendees for registration rent + fees.
 const fund = new Transaction();
-if ((await connection.getBalance(host.publicKey)) < 0.05 * LAMPORTS_PER_SOL) {
+if (!existing && (await connection.getBalance(host.publicKey)) < 0.05 * LAMPORTS_PER_SOL) {
   fund.add(SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: host.publicKey, lamports: 0.05 * LAMPORTS_PER_SOL }));
 }
 for (const p of people) fund.add(SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: p.kp.publicKey, lamports: 0.01 * LAMPORTS_PER_SOL }));
 await sendAndConfirmTransaction(connection, fund, [admin]);
 
 const id = randomEventId();
-const event = eventPda(host.publicKey, id);
+const event = existing ?? eventPda(host.publicKey, id);
+if (!existing) {
 await getProgram(walletFor(host))
   .methods.createEvent(new BN(id.toString()), {
     baseDeposit: new BN(2_000_000),
@@ -112,6 +139,7 @@ await sb.from("events").upsert({
   poster_color: "gold",
 });
 console.log(`event ${event.toBase58()}  check-in closes ${new Date(close * 1000).toLocaleTimeString()}`);
+}
 
 for (const [i, p] of people.entries()) {
   const ata = await getOrCreateAssociatedTokenAccount(connection, admin, env.usdcMint, p.kp.publicKey);
@@ -125,7 +153,7 @@ for (const [i, p] of people.entries()) {
 }
 
 const { regPda } = await import("../src/lib/solana/pdas.ts");
-for (const p of people.slice(0, Number(values.checkin))) {
+for (const p of existing ? [] : people.slice(0, Number(values.checkin))) {
   await new Promise((r) => setTimeout(r, Math.max(0, (start - 7200 - Date.now() / 1000) * 1000)));
   await getProgram(walletFor(host))
     .methods.checkIn()
