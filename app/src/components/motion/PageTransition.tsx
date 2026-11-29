@@ -20,15 +20,6 @@ export function PageTransition({ children }: { children: ReactNode }) {
   );
 }
 
-/** The same event's poster and banner across pages: the poster grows into the banner. */
-export function PosterMorph({ pda, children }: { pda: string; children: ReactNode }) {
-  return (
-    <ViewTransition name={`poster-${pda}`} share="morph" default="none">
-      {children}
-    </ViewTransition>
-  );
-}
-
 /**
  * The background of a selected pill (nav tab, filter, segmented tab). Render it only inside
  * the selected item: when the selection changes inside a transition (a navigation, or

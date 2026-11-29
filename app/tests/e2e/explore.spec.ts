@@ -58,3 +58,20 @@ test("unknown event shows a plain not-found state", async ({ page }) => {
   await expect(page.getByText(/doesn't exist/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Find an event" })).toBeVisible();
 });
+
+test("browsing into an event logs no React or view-transition errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    // Rate-limit noise from the public devnet RPC isn't ours; everything else is.
+    if (m.type() === "error" && !/429|Too Many Requests|Failed to load resource/i.test(m.text())) errors.push(m.text());
+  });
+  await page.goto("/");
+  const card = page.locator('a[href^="/e/"]').filter({ visible: true }).first();
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await card.click();
+  await expect(page).toHaveURL(/\/e\//);
+  await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(page.locator('a[href^="/e/"]').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  expect(errors.filter((e) => /ViewTransition|Warning|Error/i.test(e))).toEqual([]);
+});

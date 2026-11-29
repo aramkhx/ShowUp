@@ -22,3 +22,19 @@ export function useRememberedWallet(): boolean | null {
     () => null,
   );
 }
+
+const WEB_QUERY = "(min-width: 760px)";
+function subscribeWeb(onChange: () => void) {
+  const mq = window.matchMedia(WEB_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** True at browser widths (760px and up), false on phones, null until known. */
+export function useIsWeb(): boolean | null {
+  return useSyncExternalStore(
+    subscribeWeb,
+    () => window.matchMedia(WEB_QUERY).matches,
+    () => null,
+  );
+}

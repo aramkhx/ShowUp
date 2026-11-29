@@ -1,6 +1,7 @@
 "use client";
 // explore.png: tier chip, filters, featured poster, list with photo/poster thumbnails, nav.
-import { FORWARD, PillBg, PosterMorph, TAB } from "@/components/motion/PageTransition";
+import { FORWARD, PillBg, TAB } from "@/components/motion/PageTransition";
+import { PosterMorph } from "@/components/motion/PosterMorph";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import Link from "next/link";
 import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
@@ -210,7 +211,7 @@ function Featured({ e, price, signedIn }: { e: EventView; price: bigint; signedI
   const ring = photo ? "#0F0E2A" : POSTER[color].bg;
   return (
     <Link prefetch transitionTypes={FORWARD} href={`/e/${e.pda.toBase58()}`} className="mx-4 mt-4 block animate-rise no-underline transition-transform duration-200 active:scale-[0.985]">
-      <PosterMorph pda={e.pda.toBase58()}>
+      <PosterMorph pda={e.pda.toBase58()} on="phone">
       <Banner
         color={color}
         day={dayOfMonth(start)}
@@ -251,7 +252,7 @@ function Row({ e, price, signedIn, last }: { e: EventView; price: bigint; signed
       href={`/e/${e.pda.toBase58()}`}
       className={`flex items-center gap-3.5 py-2 text-ink no-underline ${last ? "" : "border-b border-[#DCDDE7]"}`}
     >
-      <PosterMorph pda={e.pda.toBase58()}>
+      <PosterMorph pda={e.pda.toBase58()} on="phone">
         <PosterThumb color={posterOf(e)} day={dayOfMonth(start)} photoUrl={e.details?.banner_url} />
       </PosterMorph>
       <div className="min-w-0 flex-1">
@@ -318,7 +319,7 @@ function GridCard({ e, price, signedIn }: { e: EventView; price: bigint; signedI
   const photo = e.details?.banner_url ?? null;
   return (
     <Link prefetch transitionTypes={FORWARD} href={`/e/${e.pda.toBase58()}`} className="flex w-full flex-col rounded-[26px] bg-white px-2.5 pb-[18px] pt-2.5 text-ink no-underline transition-transform duration-200 active:scale-[0.985]">
-      <PosterMorph pda={e.pda.toBase58()}>
+      <PosterMorph pda={e.pda.toBase58()} on="web">
         <Banner
           color={posterOf(e)}
           day={dayOfMonth(start)}

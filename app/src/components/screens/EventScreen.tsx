@@ -2,7 +2,8 @@
 // event.png / event-photo.png: banner (poster or photo), date and place, deposit card with
 // tier and three outcomes, RSVP button. Opens Confirm RSVP or Not enough USDC.
 import { Rolling } from "@/components/motion/Rolling";
-import { BACK, PosterMorph } from "@/components/motion/PageTransition";
+import { BACK } from "@/components/motion/PageTransition";
+import { PosterMorph } from "@/components/motion/PosterMorph";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
