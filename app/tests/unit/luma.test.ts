@@ -57,16 +57,36 @@ describe("mapLuma", () => {
 describe("handleLuma", () => {
   it("rejects other hosts without calling Firecrawl", async () => {
     const scrape = vi.fn();
-    expect((await handleLuma({ url: "https://eventbrite.com/e/1" }, { scrape })).status).toBe(400);
+    expect((await handleLuma({ url: "https://eventbrite.com/e/1" }, { configured: true, scrape })).status).toBe(400);
     expect(scrape).not.toHaveBeenCalled();
   });
   it("returns the mapped fields", async () => {
-    const res = await handleLuma({ url: "lu.ma/x" }, { scrape: async () => ({ title: "Hack night" }) });
+    const res = await handleLuma({ url: "lu.ma/x" }, { configured: true, scrape: async () => ({ title: "Hack night" }) });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ title: "Hack night", copied: ["name"] });
   });
   it("explains failures", async () => {
-    expect((await handleLuma({ url: "lu.ma/x" }, { scrape: async () => Promise.reject(new Error("429")) })).status).toBe(502);
-    expect((await handleLuma({ url: "lu.ma/x" }, { scrape: async () => ({}) })).status).toBe(422);
+    expect((await handleLuma({ url: "lu.ma/x" }, { configured: true, scrape: async () => Promise.reject(new Error("429")) })).status).toBe(502);
+    expect((await handleLuma({ url: "lu.ma/x" }, { configured: true, scrape: async () => ({}) })).status).toBe(422);
+  });
+
+  it("without a Firecrawl key: says import isn't set up, and never calls Firecrawl", async () => {
+    let called = false;
+    const logs: string[] = [];
+    const res = await handleLuma(
+      { url: "lu.ma/x" },
+      { configured: false, scrape: async () => ((called = true), { title: "x" }), log: (m) => logs.push(m) },
+    );
+    expect(res.status).toBe(503);
+    expect((res.body as { error: string }).error).toMatch(/isn't set up/);
+    expect(called).toBe(false);
+    expect(logs[0]).toMatch(/FIRECRAWL_API_KEY/);
+  });
+
+  it("logs Firecrawl's real error for the server, but shows the plain message", async () => {
+    const logs: string[] = [];
+    const res = await handleLuma({ url: "lu.ma/x" }, { configured: true, scrape: async () => Promise.reject(new Error("403 needs a key")), log: (m) => logs.push(m) });
+    expect(res.status).toBe(502);
+    expect(logs[0]).toMatch(/403 needs a key/);
   });
 });

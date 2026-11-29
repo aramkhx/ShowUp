@@ -95,13 +95,22 @@ export function mapLuma(json: unknown): LumaImport {
   return { title, start, end, place, place_detail, description, cover_image_url, copied };
 }
 
-export async function handleLuma(raw: unknown, deps: { scrape: (url: string) => Promise<unknown> }): Promise<HttpResult> {
+export async function handleLuma(
+  raw: unknown,
+  deps: { configured: boolean; scrape: (url: string) => Promise<unknown>; log?: (message: string) => void },
+): Promise<HttpResult> {
   const url = lumaUrl((raw as { url?: unknown } | null)?.url);
   if (!url) return { status: 400, body: { error: "Paste a Luma event link, like lu.ma/your-event." } };
+  // Without a key Firecrawl refuses many networks (VPNs, cloud hosts), so don't even try.
+  if (!deps.configured) {
+    deps.log?.("Luma import: FIRECRAWL_API_KEY is not set (app/.env.local).");
+    return { status: 503, body: { error: "Luma import isn't set up on this server yet. Fill in the details yourself." } };
+  }
   let json: unknown;
   try {
     json = await deps.scrape(url);
-  } catch {
+  } catch (e) {
+    deps.log?.(`Luma import: Firecrawl failed for ${url}: ${String((e as Error)?.message ?? e).slice(0, 300)}`);
     return { status: 502, body: { error: "Couldn't read that Luma page right now. Try again, or fill in the details yourself." } };
   }
   const result = mapLuma(json);
