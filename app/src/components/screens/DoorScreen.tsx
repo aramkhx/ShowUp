@@ -3,6 +3,7 @@
 // the code is checked here against the attendee's on-chain ticket key, and check_in is
 // signed by this phone's scanner key (no wallet pop-ups). "Find by name" is the fallback
 // for dead phones. The "<a> of <r> in" pill stays live over a websocket.
+import { DoorCamera } from "@/components/door/DoorCamera";
 import { Rolling } from "@/components/motion/Rolling";
 import { BACK } from "@/components/motion/PageTransition";
 import { useEdgeColors } from "@/lib/hooks/useEdgeColors";
@@ -281,7 +282,7 @@ export function DoorScreen({ pda: pdaText }: { pda: string }) {
 
   return (
     <Dark back={back} count={count}>
-      <Camera paused={Boolean(result)} onCode={(c) => void onCode(c)} />
+      <DoorCamera paused={Boolean(result)} onCode={(c) => void onCode(c)} />
       {nowSec() < opens ? (
         <p className="m-0 mt-3 text-center text-[14px] text-money">Check-in opens at {fmtTime(opens)}.</p>
       ) : (
@@ -321,62 +322,6 @@ function Centered({ title, line, action }: { title: string; line: string; action
       </h1>
       <p className="m-0 mt-2 text-[15px] text-[#B9B8D6]">{line}</p>
       <div className="mt-6">{action}</div>
-    </div>
-  );
-}
-
-function Camera({ paused, onCode }: { paused: boolean; onCode: (code: string) => void }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [error, setError] = useState<string | null>(null);
-  const latest = useRef({ paused, onCode });
-  useEffect(() => {
-    latest.current = { paused, onCode };
-  }, [paused, onCode]);
-
-  useEffect(() => {
-    let stop: (() => void) | null = null;
-    let cancelled = false;
-    (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error("no camera"), { name: "NotFoundError" });
-      const { BrowserQRCodeReader } = await import("@zxing/browser");
-      const reader = new BrowserQRCodeReader(undefined, { delayBetweenScanAttempts: 150 });
-      const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment" } }, video.current!, (res) => {
-        if (res && !latest.current.paused) latest.current.onCode(res.getText());
-      });
-      if (cancelled) controls.stop();
-      else stop = () => controls.stop();
-    })().catch((e: { name?: string }) => {
-      if (cancelled) return;
-      setError(
-        e?.name === "NotAllowedError"
-          ? "Camera access is blocked. Allow the camera for this site in your browser settings, or use Find by name."
-          : "No camera found on this device. Use Find by name, or open this page on a phone.",
-      );
-    });
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
-  }, []);
-
-  return (
-    <div className="relative mx-auto mt-10 h-[300px] w-[240px]">
-      <video ref={video} muted playsInline className="absolute inset-[10px] h-[280px] w-[220px] rounded-[14px] object-cover" aria-label="Camera view" />
-      {error ? (
-        <p role="alert" className="absolute inset-[18px] m-0 flex items-center text-center text-[14px] leading-[1.4] text-[#B9B8D6]">
-          {error}
-        </p>
-      ) : null}
-      {(["left-0 top-0 border-l-4 border-t-4 rounded-tl-[18px]", "right-0 top-0 border-r-4 border-t-4 rounded-tr-[18px]", "left-0 bottom-0 border-l-4 border-b-4 rounded-bl-[18px]", "right-0 bottom-0 border-r-4 border-b-4 rounded-br-[18px]"] as const).map((c) => (
-        <div key={c} aria-hidden="true" className={`absolute size-10 border-white ${c}`} />
-      ))}
-      {paused || error ? null : (
-        <div
-          aria-hidden="true"
-          className="absolute left-2.5 right-2.5 top-3 z-[2] h-[3px] rounded-sm bg-money animate-scan"
-          style={{ "--scan-distance": "270px" } as React.CSSProperties}
-        />
-      )}
     </div>
   );
 }

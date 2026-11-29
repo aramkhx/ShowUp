@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { BandChip, Wristband } from "@/components/ui/Band";
 import { Amount, Avatar, Card, EmptyState, ErrorNote, GoingDots, Skeleton, WalletTile } from "@/components/ui/Bits";
+import { DoorCamera } from "@/components/door/DoorCamera";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
@@ -40,6 +41,28 @@ function FakeQr() {
       {cells.map((on, i) => (
         <div key={i} style={{ background: on ? "#17153B" : "transparent" }} />
       ))}
+    </div>
+  );
+}
+
+/** Door camera on its own (dev page): used by the camera e2e test with Chrome's fake webcam. */
+function CameraDemo() {
+  const [on, setOn] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  return (
+    <div className="rounded-[24px] bg-night pb-6 pt-1 text-white">
+      {on ? (
+        <DoorCamera paused={false} onCode={setCode} />
+      ) : (
+        <div className="flex justify-center pt-6">
+          <Button variant="light" size="md" onClick={() => setOn(true)}>
+            Start camera
+          </Button>
+        </div>
+      )}
+      <p data-testid="kit-camera-code" className="m-0 mt-4 text-center text-[14px] text-[#B9B8D6]">
+        {code ?? "No code read yet"}
+      </p>
     </div>
   );
 }
@@ -232,6 +255,9 @@ export function Kit() {
               </Button>
             </div>
           </Sheet>
+        </Section>
+        <Section title="Door camera">
+          <CameraDemo />
         </Section>
       </main>
       <FloatingNav />
