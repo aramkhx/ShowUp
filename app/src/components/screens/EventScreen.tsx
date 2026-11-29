@@ -258,10 +258,11 @@ export function EventScreen({ pda: pdaText }: { pda: string }) {
             <div className="text-[14px] text-quiet">{me ? "You lock" : "Deposit, depending on your band"}</div>
             {me ? <BandChip tier={tier} size="md" /> : null}
           </div>
-          <div className="mt-1 flex items-baseline gap-3">
-            <span className="type-display money text-[72px] leading-none">{formatUsdc(me ? deposit : tierDeposit(base, "trusted"))}</span>
+          {/* Phones under 400px (Galaxy A-series, 360px) get a smaller figure so "from USDC" fits. */}
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 min-[400px]:gap-x-3">
+            <span className="type-display money text-[60px] leading-none min-[400px]:text-[72px]">{formatUsdc(me ? deposit : tierDeposit(base, "trusted"))}</span>
             {!me ? <span className="text-[16px] font-bold text-quiet">from</span> : null}
-            <span className="type-display text-[30px]">USDC</span>
+            <span className="type-display text-[24px] min-[400px]:text-[30px]">USDC</span>
           </div>
           <p className="m-0 mt-2.5 text-[15px] leading-[1.45] text-quiet">
             {me
