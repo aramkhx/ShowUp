@@ -11,12 +11,22 @@ so far.
 | Connect sheet offers "Another wallet app" (Mobile Wallet Adapter) on Android | Playwright `connect.spec.ts` | Pass |
 | Seeker Connect listed first, only when registered | Unit tests (`connectFlow`) | Pass |
 | Accessibility and 44 px touch targets on every route | Playwright `a11y.spec.ts` (phone + desktop) | Pass |
-| Chrome on Android + Phantom/Solflare via MWA: connect → RSVP → ticket QR | Real device | Not run yet |
-| Door scanner camera on a phone reading a ticket QR from a second phone | Real device | Not run yet |
+| Chrome on Android + Phantom via MWA: connect → RSVP → ticket QR | Galaxy A14 5G, Phantom | Pass (2026-11-29) |
+| Door scanner reading the phone's ticket QR (laptop webcam, host wallet) | Galaxy A14 5G + laptop | Pass (2026-11-29) |
 | Seeker Connect on a Seeker | Real Seeker | Not run yet (no device) |
 
-The device rows need a person with the phone. Fill them in when you run them (date, phone,
-Android and wallet versions, what happened).
+## Device run, 2026-11-29
+
+- **Phone:** Samsung Galaxy A14 5G, Chrome. **Wallet:** Phantom in testnet (devnet) mode.
+- **How it was reached:** a cloudflared HTTPS tunnel to the dev server (steps below).
+- **Flow:** Connect wallet → "Another wallet app" (Mobile Wallet Adapter) → approved in
+  Phantom → RSVP on a test event, with test USDC from the in-app faucet → ticket QR
+  rotating every 15 s → the host's door scanner on a laptop read the QR from the phone
+  screen and showed the "In" stamp.
+- **Result:** the full flow worked; nothing unexpected.
+- **Found on the way:** the door camera stayed blank in development because React starts
+  effects twice there (fixed in `components/door/DoorCamera.tsx`, covered by
+  `tests/e2e/camera.spec.ts` with Chrome's fake webcam).
 
 ## Why a tunnel
 
